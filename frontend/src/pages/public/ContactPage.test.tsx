@@ -32,6 +32,8 @@ describe('ContactPage', () => {
       </MemoryRouter>
     );
 
+    expect(document.body.classList.contains('recaptcha-badge-visible')).toBe(false);
+
     await user.type(screen.getByPlaceholderText('Nama Anda'), 'Siti Aminah');
     await user.type(screen.getByPlaceholderText('nama@email.com'), 'siti@example.com');
     await user.type(screen.getByPlaceholderText('08xxxxxxxxxx'), '081234567890');
@@ -68,12 +70,13 @@ describe('ContactPage', () => {
     };
 
     const user = userEvent.setup();
-    render(
+    const { unmount } = render(
       <MemoryRouter>
         <ContactPage recaptchaSiteKey="site-key-v3-123" />
       </MemoryRouter>
     );
 
+    expect(document.body.classList.contains('recaptcha-badge-visible')).toBe(true);
     expect(screen.getByText(/Dilindungi oleh Google reCAPTCHA v3/i)).toBeInTheDocument();
 
     await user.type(screen.getByPlaceholderText('Nama Anda'), 'Budi Santoso');
@@ -99,5 +102,8 @@ describe('ContactPage', () => {
       message: 'Apakah beasiswa prestasi tersedia untuk pendaftar luar kota?',
       recaptcha_token: 'v3-contact-token-xyz',
     });
+
+    unmount();
+    expect(document.body.classList.contains('recaptcha-badge-visible')).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { executeRecaptchaV3 } from './recaptcha';
+import { acquireRecaptchaBadge, executeRecaptchaV3 } from './recaptcha';
 
 describe('executeRecaptchaV3', () => {
   afterEach(() => {
@@ -22,5 +22,34 @@ describe('executeRecaptchaV3', () => {
     const token = await executeRecaptchaV3('site-key-v3', 'login');
     expect(token).toBe('v3-token-abc');
     expect(executeMock).toHaveBeenCalledWith('site-key-v3', { action: 'login' });
+  });
+});
+
+describe('acquireRecaptchaBadge', () => {
+  afterEach(() => {
+    document.body.classList.remove('recaptcha-badge-visible');
+  });
+
+  it('adds recaptcha-badge-visible class while active and removes it when released', () => {
+    expect(document.body.classList.contains('recaptcha-badge-visible')).toBe(false);
+
+    const release = acquireRecaptchaBadge();
+    expect(document.body.classList.contains('recaptcha-badge-visible')).toBe(true);
+
+    release();
+    expect(document.body.classList.contains('recaptcha-badge-visible')).toBe(false);
+  });
+
+  it('reference-counts overlapping acquires and ignores duplicate releases', () => {
+    const releaseFirst = acquireRecaptchaBadge();
+    const releaseSecond = acquireRecaptchaBadge();
+    expect(document.body.classList.contains('recaptcha-badge-visible')).toBe(true);
+
+    releaseFirst();
+    releaseFirst();
+    expect(document.body.classList.contains('recaptcha-badge-visible')).toBe(true);
+
+    releaseSecond();
+    expect(document.body.classList.contains('recaptcha-badge-visible')).toBe(false);
   });
 });

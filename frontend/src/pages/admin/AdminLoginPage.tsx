@@ -5,7 +5,11 @@ import { ArrowLeftOutlined, LockOutlined, MailOutlined } from '@ant-design/icons
 import { RecaptchaNotice } from '../../components/public/RecaptchaNotice';
 import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
-import { executeRecaptchaV3, preloadRecaptchaV3 } from '../../utils/recaptcha';
+import {
+  acquireRecaptchaBadge,
+  executeRecaptchaV3,
+  preloadRecaptchaV3,
+} from '../../utils/recaptcha';
 
 interface AdminLoginPageProps {
   recaptchaSiteKey?: string;
@@ -24,10 +28,10 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
   const recaptchaEnabled = recaptchaSiteKey.trim().length > 0;
 
   useEffect(() => {
-    if (recaptchaEnabled) {
-      preloadRecaptchaV3(recaptchaSiteKey);
-    }
-  }, [recaptchaEnabled, recaptchaSiteKey]);
+    if (!recaptchaEnabled || user) return;
+    preloadRecaptchaV3(recaptchaSiteKey);
+    return acquireRecaptchaBadge();
+  }, [recaptchaEnabled, recaptchaSiteKey, user]);
 
   if (user) {
     return <Navigate to="/admin" replace />;

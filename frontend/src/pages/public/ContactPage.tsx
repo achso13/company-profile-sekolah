@@ -5,7 +5,11 @@ import { PageHeader } from '../../components/public/PageHeader';
 import { RecaptchaNotice } from '../../components/public/RecaptchaNotice';
 import { useSettings } from '../../context/SettingsContext';
 import { buildWhatsappURL } from '../../utils/format';
-import { executeRecaptchaV3, preloadRecaptchaV3 } from '../../utils/recaptcha';
+import {
+  acquireRecaptchaBadge,
+  executeRecaptchaV3,
+  preloadRecaptchaV3,
+} from '../../utils/recaptcha';
 
 interface ContactPageProps {
   recaptchaSiteKey?: string;
@@ -29,9 +33,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   const recaptchaEnabled = recaptchaSiteKey.trim().length > 0;
 
   useEffect(() => {
-    if (recaptchaEnabled) {
-      preloadRecaptchaV3(recaptchaSiteKey);
-    }
+    if (!recaptchaEnabled) return;
+    preloadRecaptchaV3(recaptchaSiteKey);
+    return acquireRecaptchaBadge();
   }, [recaptchaEnabled, recaptchaSiteKey]);
 
   const handleSubmit = async (e: React.FormEvent) => {

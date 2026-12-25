@@ -10,6 +10,27 @@ declare global {
 }
 
 const RECAPTCHA_V3_SCRIPT_ID = 'google-recaptcha-v3-script';
+const RECAPTCHA_BADGE_VISIBLE_CLASS = 'recaptcha-badge-visible';
+let activeRecaptchaPages = 0;
+
+export function acquireRecaptchaBadge(): () => void {
+  if (typeof document === 'undefined') {
+    return () => {};
+  }
+
+  activeRecaptchaPages += 1;
+  document.body.classList.add(RECAPTCHA_BADGE_VISIBLE_CLASS);
+
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    activeRecaptchaPages = Math.max(0, activeRecaptchaPages - 1);
+    if (activeRecaptchaPages === 0) {
+      document.body.classList.remove(RECAPTCHA_BADGE_VISIBLE_CLASS);
+    }
+  };
+}
 
 export function loadRecaptchaV3Script(siteKey: string): Promise<GrecaptchaV3> {
   const trimmedKey = siteKey.trim();
