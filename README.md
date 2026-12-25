@@ -131,6 +131,29 @@ Push repo ini ke GitHub, lalu:
 4. Salin **Site Key** ke `VITE_RECAPTCHA_SITE_KEY` (Vercel / `frontend/.env`) dan **Secret Key** ke `RECAPTCHA_SECRET_KEY` (Render / `backend/.env`, plus opsional `RECAPTCHA_MIN_SCORE=0.5`).
 5. Saat dev lokal tanpa key (env kosong), reCAPTCHA v3 otomatis tidak mewajibkan token sehingga pengujian lokal tetap berjalan lancar.
 
+### 4. Ping Otomatis Render & Supabase Agar Tidak Sleep (Gratis 24/7)
+Render Free Web Service akan *spin down* setelah **15 menit** tanpa request masuk. Endpoint `/health` sudah mendukung **`GET` dan `HEAD`**, memakai `Cache-Control: no-store`, dan melakukan ping ringan ke database agar **Render maupun Supabase Free Tier** tetap aktif tanpa memakan kuota GitHub Actions repo private.
+
+#### Opsi A: cron-job.org (Direkomendasikan, 100% Gratis)
+1. Daftar / login di [cron-job.org](https://cron-job.org) (gratis, tanpa kartu kredit).
+2. Klik **CREATE CRONJOB** dan isi:
+   - **Title**: `Keep Render Alive - Company Profile Sekolah`
+   - **URL**: `https://<nama-service-render>.onrender.com/health`
+   - **Execution schedule**: pilih **Every `10` minutes** *(atau `14` minutes; tetap di bawah batas 15 menit Render)*.
+   - **Advanced → Request method**: `GET` atau `HEAD`, **Request timeout**: `30` detik.
+3. Aktifkan toggle **Enabled** lalu klik **CREATE**.
+
+#### Opsi B: UptimeRobot (Gratis Setiap 5 Menit + Notifikasi Email Down)
+1. Daftar / login di [uptimerobot.com](https://uptimerobot.com).
+2. Klik **+ Add New Monitor** dan isi:
+   - **Monitor Type**: `HTTP(s)`
+   - **Friendly Name**: `Company Profile Sekolah API`
+   - **URL**: `https://<nama-service-render>.onrender.com/health`
+   - **Monitoring Interval**: `5 minutes`
+3. Simpan monitor — UptimeRobot akan mengirim request `HEAD /health` otomatis tiap 5 menit dan mengirim email jika server bermasalah.
+
+> **Catatan Kuota Render Free Tier:** Setiap akun Render mendapatkan **750 jam/bulan** gratis. Satu web service yang menyala 24/7 membutuhkan maksimal `31 × 24 = 744 jam/bulan` (masih masuk kuota gratis). Jika Anda memiliki lebih dari satu Free Web Service di akun Render yang sama, batasi jadwal ping pada jam aktif saja (misalnya `06:00–22:00 WIB`).
+
 ---
 
 ## Struktur Direktori

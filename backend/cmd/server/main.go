@@ -2,7 +2,6 @@ package main
 
 import (
 	"log"
-	"net/http"
 	"time"
 
 	"github.com/gin-contrib/cors"
@@ -32,6 +31,7 @@ func main() {
 	authHandler := handlers.NewAuthHandler(db, cfg, recaptcha)
 	publicHandler := handlers.NewPublicHandler(db, recaptcha)
 	adminHandler := handlers.NewAdminHandler(db, storage)
+	healthHandler := handlers.NewHealthHandler(db)
 
 	r := gin.Default()
 	r.MaxMultipartMemory = 10 << 20 // 10MB
@@ -49,14 +49,9 @@ func main() {
 	// Serve local uploads folder when Supabase Storage is not configured
 	r.Static("/uploads", "./uploads")
 
-	// Health check (for Koyeb / Render / UptimeRobot)
-	r.GET("/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{
-			"status":  "ok",
-			"service": "school-company-profile-api",
-			"time":    time.Now().UTC(),
-		})
-	})
+	// Health check (for Render / cron-job.org / UptimeRobot — supports GET & HEAD)
+	r.GET("/health", healthHandler.Check)
+	r.HEAD("/health", healthHandler.Check)
 
 	// Tiered per-IP rate limiters (health check remains unthrottled)
 	loginLimiter := middleware.NewRateLimiter(10, 5)
