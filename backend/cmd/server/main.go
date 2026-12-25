@@ -57,36 +57,45 @@ func main() {
 		})
 	})
 
+	// Tiered per-IP rate limiters (health check remains unthrottled)
+	loginLimiter := middleware.NewRateLimiter(10, 5)
+	contactLimiter := middleware.NewRateLimiter(5, 3)
+	publicReadLimiter := middleware.NewRateLimiter(120, 40)
+	adminLimiter := middleware.NewRateLimiter(90, 30)
+
 	api := r.Group("/api")
 	{
 		// Auth
 		auth := api.Group("/auth")
 		{
-			auth.POST("/login", authHandler.Login)
-			auth.GET("/me", middleware.AuthRequired(cfg), authHandler.Me)
-			auth.PUT("/change-password", middleware.AuthRequired(cfg), authHandler.ChangePassword)
+			auth.POST("/login", loginLimiter.Middleware(), authHandler.Login)
+			auth.GET("/me", adminLimiter.Middleware(), middleware.AuthRequired(cfg), authHandler.Me)
+			auth.PUT("/change-password", adminLimiter.Middleware(), middleware.AuthRequired(cfg), authHandler.ChangePassword)
 		}
 
 		// Public endpoints
 		pub := api.Group("/public")
 		{
-			pub.GET("/home", publicHandler.GetHome)
-			pub.GET("/settings", publicHandler.GetSettings)
-			pub.GET("/sliders", publicHandler.GetSliders)
-			pub.GET("/org-members", publicHandler.GetOrgMembers)
-			pub.GET("/news", publicHandler.GetNews)
-			pub.GET("/news/:slug", publicHandler.GetNewsBySlug)
-			pub.GET("/announcements", publicHandler.GetAnnouncements)
-			pub.GET("/achievements", publicHandler.GetAchievements)
-			pub.GET("/extracurriculars", publicHandler.GetExtracurriculars)
-			pub.GET("/gallery", publicHandler.GetGallery)
-			pub.GET("/facilities", publicHandler.GetFacilities)
-			pub.GET("/ppdb", publicHandler.GetPPDB)
-			pub.POST("/contact", publicHandler.SubmitContact)
+			pubRead := pub.Group("", publicReadLimiter.Middleware())
+			{
+				pubRead.GET("/home", publicHandler.GetHome)
+				pubRead.GET("/settings", publicHandler.GetSettings)
+				pubRead.GET("/sliders", publicHandler.GetSliders)
+				pubRead.GET("/org-members", publicHandler.GetOrgMembers)
+				pubRead.GET("/news", publicHandler.GetNews)
+				pubRead.GET("/news/:slug", publicHandler.GetNewsBySlug)
+				pubRead.GET("/announcements", publicHandler.GetAnnouncements)
+				pubRead.GET("/achievements", publicHandler.GetAchievements)
+				pubRead.GET("/extracurriculars", publicHandler.GetExtracurriculars)
+				pubRead.GET("/gallery", publicHandler.GetGallery)
+				pubRead.GET("/facilities", publicHandler.GetFacilities)
+				pubRead.GET("/ppdb", publicHandler.GetPPDB)
+			}
+			pub.POST("/contact", contactLimiter.Middleware(), publicHandler.SubmitContact)
 		}
 
 		// Protected Admin CMS endpoints
-		admin := api.Group("/admin", middleware.AuthRequired(cfg))
+		admin := api.Group("/admin", adminLimiter.Middleware(), middleware.AuthRequired(cfg))
 		{
 			// Accessible by both super_admin and editor
 			editorAllowed := admin.Group("", middleware.RequireRoles("super_admin", "editor"))
