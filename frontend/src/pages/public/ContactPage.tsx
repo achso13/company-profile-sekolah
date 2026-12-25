@@ -2,10 +2,17 @@ import React, { useState } from 'react';
 import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
 import api from '../../services/api';
 import { PageHeader } from '../../components/public/PageHeader';
+import { RecaptchaBox } from '../../components/public/RecaptchaBox';
 import { useSettings } from '../../context/SettingsContext';
 import { buildWhatsappURL } from '../../utils/format';
 
-export const ContactPage: React.FC = () => {
+interface ContactPageProps {
+  recaptchaSiteKey?: string;
+}
+
+export const ContactPage: React.FC<ContactPageProps> = ({
+  recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '',
+}) => {
   const { settings } = useSettings();
   const [form, setForm] = useState({
     name: '',
@@ -14,22 +21,43 @@ export const ContactPage: React.FC = () => {
     subject: '',
     message: '',
   });
+  const [recaptchaToken, setRecaptchaToken] = useState('');
+  const [recaptchaResetSignal, setRecaptchaResetSignal] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
+  const recaptchaEnabled = recaptchaSiteKey.trim().length > 0;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
     setSuccessMsg('');
     setErrorMsg('');
+
+    if (recaptchaEnabled && !recaptchaToken) {
+      setErrorMsg('Mohon selesaikan verifikasi Google reCAPTCHA terlebih dahulu sebelum mengirim pesan.');
+      return;
+    }
+
+    setSubmitting(true);
     try {
-      const { data } = await api.post<{ message: string }>('/public/contact', form);
+      const payload = recaptchaEnabled
+        ? { ...form, recaptcha_token: recaptchaToken }
+        : form;
+      const { data } = await api.post<{ message: string }>('/public/contact', payload);
       setSuccessMsg(data.message || 'Pesan Anda berhasil dikirim!');
       setForm({ name: '', email: '', phone: '', subject: '', message: '' });
+      if (recaptchaEnabled) {
+        setRecaptchaToken('');
+        setRecaptchaResetSignal((n) => n + 1);
+      }
     } catch (err: unknown) {
       const apiErr = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
       setErrorMsg(apiErr || 'Gagal mengirim pesan. Pastikan semua kolom diisi dengan benar.');
+      if (recaptchaEnabled) {
+        setRecaptchaToken('');
+        setRecaptchaResetSignal((n) => n + 1);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -135,7 +163,7 @@ export const ContactPage: React.FC = () => {
                 )}
 
                 {errorMsg && (
-                  <div className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+                  <div role="alert" className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
                     {errorMsg}
                   </div>
                 )}
@@ -216,6 +244,21 @@ export const ContactPage: React.FC = () => {
                       className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-navy-900 transition focus:border-navy-700"
                     />
                   </div>
+
+                  {recaptchaEnabled && (
+                    <div>
+                      <RecaptchaBox
+                        siteKey={recaptchaSiteKey}
+                        onChange={(token) => {
+                          setRecaptchaToken(token);
+                          if (token && errorMsg.includes('reCAPTCHA')) {
+                            setErrorMsg('');
+                          }
+                        }}
+                        resetSignal={recaptchaResetSignal}
+                      />
+                    </div>
+                  )}
 
                   <button
                     type="submit"

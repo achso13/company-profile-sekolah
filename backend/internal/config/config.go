@@ -20,6 +20,7 @@ type Config struct {
 	SupabaseStorageBucket  string
 	PublicBaseURL          string
 	EnableSeed             bool
+	RecaptchaSecretKey     string
 }
 
 func Load() *Config {
@@ -53,6 +54,7 @@ func Load() *Config {
 		SupabaseStorageBucket:  getEnv("SUPABASE_STORAGE_BUCKET", "school-media"),
 		PublicBaseURL:          strings.TrimRight(getEnv("PUBLIC_BASE_URL", "http://localhost:8080"), "/"),
 		EnableSeed:             enableSeed,
+		RecaptchaSecretKey:     strings.TrimSpace(os.Getenv("RECAPTCHA_SECRET_KEY")),
 	}
 }
 

@@ -55,7 +55,7 @@ func setupTestRouter(t *testing.T) (*gin.Engine, *gorm.DB) {
 	}
 	storage := services.NewStorageService(cfg)
 	authHandler := handlers.NewAuthHandler(db, cfg)
-	publicHandler := handlers.NewPublicHandler(db)
+	publicHandler := handlers.NewPublicHandler(db, nil)
 	adminHandler := handlers.NewAdminHandler(db, storage)
 
 	r := gin.New()
@@ -184,6 +184,55 @@ func TestPublicEndpoints(t *testing.T) {
 		}, "")
 		if good.Code != http.StatusCreated {
 			t.Fatalf("expected 201, got %d: %s", good.Code, good.Body.String())
+		}
+	})
+
+	t.Run("POST /api/public/contact enforces reCAPTCHA when verifier is enabled", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			_ = req.ParseForm()
+			w.Header().Set("Content-Type", "application/json")
+			if req.FormValue("response") == "good-captcha" {
+				_, _ = w.Write([]byte(`{"success": true}`))
+			} else {
+				_, _ = w.Write([]byte(`{"success": false}`))
+			}
+		}))
+		defer srv.Close()
+
+		_, db := setupTestRouter(t)
+		verifier := services.NewRecaptchaVerifier("secret-key")
+		verifier.SetVerifyURL(srv.URL)
+		pub := handlers.NewPublicHandler(db, verifier)
+
+		router := gin.New()
+		router.POST("/api/public/contact", pub.SubmitContact)
+
+		basePayload := map[string]string{
+			"name":    "Dewi Anggraini",
+			"email":   "dewi@example.com",
+			"phone":   "081234567890",
+			"subject": "Pertanyaan Pendaftaran",
+			"message": "Halo panitia, apakah ada jadwal kunjungan kampus minggu ini?",
+		}
+
+		// Missing token -> 400
+		wMissing := performJSON(router, http.MethodPost, "/api/public/contact", basePayload, "")
+		if wMissing.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 when recaptcha_token missing, got %d", wMissing.Code)
+		}
+
+		// Invalid token -> 400
+		basePayload["recaptcha_token"] = "wrong-captcha"
+		wInvalid := performJSON(router, http.MethodPost, "/api/public/contact", basePayload, "")
+		if wInvalid.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 when recaptcha_token invalid, got %d", wInvalid.Code)
+		}
+
+		// Valid token -> 201
+		basePayload["recaptcha_token"] = "good-captcha"
+		wValid := performJSON(router, http.MethodPost, "/api/public/contact", basePayload, "")
+		if wValid.Code != http.StatusCreated {
+			t.Fatalf("expected 201 when recaptcha_token valid, got %d: %s", wValid.Code, wValid.Body.String())
 		}
 	})
 }

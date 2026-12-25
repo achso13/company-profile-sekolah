@@ -106,6 +106,7 @@ Push repo ini ke GitHub, lalu:
    - `SUPABASE_STORAGE_BUCKET=school-media`
    - `CORS_ORIGINS=https://company-profile-sekolah.vercel.app`
    - `ENABLE_SEED=true`
+   - `RECAPTCHA_SECRET_KEY=<Secret Key Google reCAPTCHA v2>` *(opsional saat lokal, disarankan di production)*
 4. Klik **Deploy Web Service** dan catat URL backend (misal `https://company-profile-sekolah-api.onrender.com`). Cek `https://<url-render>/health` harus mengembalikan `{"status":"ok"}`.
 
 > **Penting (IPv4 Render ↔ Supabase):** Jangan memakai *Direct Connection* (`db.<project-ref>.supabase.co:5432`) karena hanya mendukung IPv6. Wajib gunakan **Transaction Pooler** (`aws-0-<region>.pooler.supabase.com:6543`) dengan username `postgres.<project-ref>` dan `?sslmode=require`.
@@ -118,8 +119,16 @@ Push repo ini ke GitHub, lalu:
    - **Production Branch**: `master`
 3. Tambahkan **Environment Variable**:
    - `VITE_API_URL=https://company-profile-sekolah-api.onrender.com` *(URL backend Render Anda tanpa slash di akhir)*
+   - `VITE_RECAPTCHA_SITE_KEY=<Site Key Google reCAPTCHA v2>` *(wajib berpasangan dengan `RECAPTCHA_SECRET_KEY` di Render)*
 4. Klik **Deploy**. (`frontend/vercel.json` sudah disiapkan agar SPA routing `/berita`, `/admin`, dll. tidak 404 saat di-refresh.)
 5. Setelah dapat URL Vercel (misal `https://company-profile-sekolah.vercel.app`), pastikan nilai `CORS_ORIGINS` di backend **Render** sudah berisi URL Vercel tersebut lalu klik **Save, rebuild, and deploy**.
+
+### 3. Setup Google reCAPTCHA v2 (Anti-Spam Form Kontak)
+1. Buka [google.com/recaptcha/admin/create](https://www.google.com/recaptcha/admin/create).
+2. Pilih tipe **Challenge (v2)** -> **"I'm not a robot" Checkbox**.
+3. Daftarkan domain: `company-profile-sekolah.vercel.app` dan `localhost`.
+4. Salin **Site Key** ke `VITE_RECAPTCHA_SITE_KEY` (Vercel / `frontend/.env`) dan **Secret Key** ke `RECAPTCHA_SECRET_KEY` (Render / `backend/.env`).
+5. Saat dev lokal tanpa key (env kosong), reCAPTCHA otomatis tidak mewajibkan verifikasi sehingga pengujian lokal tetap berjalan lancar.
 
 ---
 
