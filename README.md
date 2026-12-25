@@ -85,43 +85,41 @@ Frontend berjalan di `http://localhost:5173`.
 
 ## Panduan Deployment Gratis (100% Free Tier)
 
-### 1. Deploy Backend Golang ke Koyeb (Rekomendasi) atau Render
+### 1. Deploy Backend Golang ke Render (Free Web Service — Docker)
 Push repo ini ke GitHub, lalu:
 
-#### Opsi A: Koyeb Free Tier (Cold start sangat cepat ~2–5 detik untuk binary Go)
-1. Login ke [koyeb.com](https://www.koyeb.com) → **Create Web Service → GitHub**.
-2. Pilih repository Anda:
-   - **Builder**: `Dockerfile`
-   - **Work directory / Root directory**: `backend`
-   - **Dockerfile location**: `Dockerfile`
-   - **Port**: `8080`
-   - **Health check path**: `/health`
+1. Login ke [dashboard.render.com](https://dashboard.render.com) → **New + → Web Service** → pilih repo GitHub.
+2. Atur konfigurasi service:
+   - **Region**: `Singapore` (paling cepat untuk Indonesia)
+   - **Branch**: `master`
+   - **Root Directory**: `backend`
+   - **Runtime**: `Docker` (otomatis memakai `backend/Dockerfile`)
+   - **Instance Type**: `Free`
+   - **Health Check Path** (Advanced): `/health`
 3. Tambahkan **Environment Variables**:
    - `APP_ENV=production`
    - `PORT=8080`
    - `JWT_SECRET=<string-acak-min-32-karakter>`
-   - `DATABASE_URL=<URI Supabase Pooler>`
+   - `DATABASE_URL=<URI Supabase Transaction Pooler port 6543 — wajib pakai host *.pooler.supabase.com agar kompatibel IPv4 di Render!>`
    - `SUPABASE_URL=https://<project-ref>.supabase.co`
    - `SUPABASE_SERVICE_ROLE_KEY=<service-role-key-supabase>`
    - `SUPABASE_STORAGE_BUCKET=school-media`
-   - `CORS_ORIGINS=https://nama-domain-vercel-anda.vercel.app`
+   - `CORS_ORIGINS=https://company-profile-sekolah.vercel.app`
    - `ENABLE_SEED=true`
-4. Klik **Deploy** dan catat URL backend (misal `https://school-api-xxx.koyeb.app`).
+4. Klik **Deploy Web Service** dan catat URL backend (misal `https://company-profile-sekolah-api.onrender.com`). Cek `https://<url-render>/health` harus mengembalikan `{"status":"ok"}`.
 
-#### Opsi B: Render Free Web Service
-1. Login ke [render.com](https://render.com) → **New Web Service** → pilih repo GitHub.
-2. Atur **Root Directory** = `backend`, **Runtime** = `Docker`, **Instance Type** = `Free`, **Health Check Path** = `/health`.
-3. Masukkan Environment Variables yang sama seperti di atas lalu klik **Deploy**.
+> **Penting (IPv4 Render ↔ Supabase):** Jangan memakai *Direct Connection* (`db.<project-ref>.supabase.co:5432`) karena hanya mendukung IPv6. Wajib gunakan **Transaction Pooler** (`aws-0-<region>.pooler.supabase.com:6543`) dengan username `postgres.<project-ref>` dan `?sslmode=require`.
 
 ### 2. Deploy Frontend React ke Vercel (Gratis)
 1. Login ke [vercel.com](https://vercel.com) → **Add New Project** → pilih repo GitHub.
 2. Atur:
    - **Root Directory**: `frontend`
    - **Framework Preset**: `Vite`
+   - **Production Branch**: `master`
 3. Tambahkan **Environment Variable**:
-   - `VITE_API_URL=https://school-api-xxx.koyeb.app` *(URL backend Koyeb/Render Anda tanpa slash di akhir)*
+   - `VITE_API_URL=https://company-profile-sekolah-api.onrender.com` *(URL backend Render Anda tanpa slash di akhir)*
 4. Klik **Deploy**. (`frontend/vercel.json` sudah disiapkan agar SPA routing `/berita`, `/admin`, dll. tidak 404 saat di-refresh.)
-5. Setelah dapat URL Vercel (misal `https://sma-nusantara.vercel.app`), pastikan nilai `CORS_ORIGINS` di backend Koyeb/Render sudah berisi URL Vercel tersebut!
+5. Setelah dapat URL Vercel (misal `https://company-profile-sekolah.vercel.app`), pastikan nilai `CORS_ORIGINS` di backend **Render** sudah berisi URL Vercel tersebut lalu klik **Save, rebuild, and deploy**.
 
 ---
 
@@ -143,7 +141,7 @@ company-profile/
 │   │   ├── middleware/auth.go      # JWT Auth & RBAC (super_admin / editor)
 │   │   ├── models/models.go        # Model GORM (portabel Postgres & SQLite)
 │   │   └── services/storage.go     # Upload ke Supabase Storage / fallback lokal
-│   ├── Dockerfile                  # Multi-stage Alpine Go image (Koyeb/Render)
+│   ├── Dockerfile                  # Multi-stage Alpine Go image (Render)
 │   └── .env.example
 └── frontend/
     ├── src/

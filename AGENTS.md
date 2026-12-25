@@ -16,9 +16,9 @@ Proyek ini berbentuk **monorepo** yang terdiri dari dua aplikasi utama:
 
 ### Alur Data End-to-End
 1. **Pengunjung Publik (`/`):**
-   - Browser memuat SPA React (`frontend/`, deploy di **Vercel**).
-   - Halaman publik memanggil endpoint read-only `GET /api/public/*` di Backend Golang (deploy via Docker di **Koyeb / Render**).
-   - Backend membaca data dari **Supabase PostgreSQL** dan mengembalikan JSON (termasuk URL publik media dari **Supabase Storage**).
+   - Browser memuat SPA React (`frontend/`, deploy di **Vercel** — `https://company-profile-sekolah.vercel.app`).
+   - Halaman publik memanggil endpoint read-only `GET /api/public/*` di Backend Golang (deploy via Docker Web Service di **Render**).
+   - Backend membaca data dari **Supabase PostgreSQL** (melalui **Transaction Pooler IPv4 port `6543`**, karena container Render memakai jaringan IPv4) dan mengembalikan JSON (termasuk URL publik media dari **Supabase Storage**).
    - Form Kontak mengirim pesan lewat `POST /api/public/contact` → tersimpan di tabel `contact_messages` → tampil di Kotak Masuk CMS.
 2. **Pengelola / Admin & Editor (`/admin`):**
    - Login via `POST /api/auth/login` → Backend memverifikasi password (`bcrypt`) dan mengeluarkan **JWT token** berisi `user_id`, `email`, `name`, dan `role` (`super_admin` atau `editor`).
@@ -115,7 +115,7 @@ Setiap kali selesai melakukan perubahan kode, agent **wajib** menyelesaikan selu
 ### A. Repository & Branch Production
 - **Remote Origin**: `https://github.com/achso13/company-profile-sekolah.git`
 - **Branch Production**: `master`
-  - Branch `master` terhubung langsung ke deployment production (**Vercel** untuk frontend, **Koyeb/Render** + **Supabase** untuk backend & database).
+  - Branch `master` terhubung langsung ke deployment production (**Vercel** untuk frontend, **Render** untuk backend Golang Docker, dan **Supabase** untuk database & storage).
   - **DILARANG push perubahan langsung ke `master`** (kecuali inisialisasi awal repo atas permintaan user).
 
 ### B. Aturan Pembuatan Branch
@@ -154,14 +154,18 @@ Setiap ada tugas, fitur baru, perbaikan bug, atau perubahan dokumentasi:
   - `docs(repo): add AGENTS.md project rules and git workflow`
   - `chore(deploy): update Dockerfile Go toolchain version`
 
-### D. Aturan Pull Request ke `master`
-1. Setelah **build, unit test, dan browser testing** lulus seluruhnya, commit perubahan pada branch kerja.
+### D. Aturan Pull Request ke `master` (WAJIB LANGSUNG DIBUAT)
+1. Setelah **build, unit test, dan browser testing** lulus seluruhnya, commit perubahan pada branch kerja dengan format Conventional Commits.
 2. Push branch ke remote: `git push -u origin <nama-branch>`.
-3. Buat **Pull Request** dari `<nama-branch>` ke `master`:
-   - Gunakan `gh pr create --base master` (jika GitHub CLI tersedia) atau berikan tautan langsung pembuatan PR:
-     `https://github.com/achso13/company-profile-sekolah/compare/master...<nama-branch>?expand=1`
-   - Sertakan ringkasan PR berisi: **Tujuan perubahan**, **Ringkasan file yang diubah**, **Hasil verifikasi (Build, Unit Test, & Browser Testing)**, serta **Catatan migrasi/env** (jika ada).
-4. **Jangan merge ke `master` tanpa persetujuan user**, karena merge ke `master` memicu deployment ke lingkungan production (Vercel & Supabase).
+3. **WAJIB langsung membuat Pull Request ke `master` beserta Title dan Deskripsi lengkap** (bukan hanya memberikan tautan compare):
+   - **Title PR**: Gunakan format Conventional Commits yang jelas (contoh: `feat(cms): add drag-and-drop sort order for hero sliders`).
+   - **Deskripsi PR** wajib memuat:
+     - **Tujuan Perubahan**: alasan & ringkasan fitur/perbaikan.
+     - **Ringkasan File yang Diubah**: daftar perubahan utama per file/modul.
+     - **Hasil Verifikasi**: bukti lulus **Build** (`go build`, `npm run build`), **Unit Test** (`go test`, `vitest`), dan **Browser Testing** (publik & CMS).
+     - **Catatan Migrasi / Env** (jika ada perubahan env Render/Vercel/Supabase).
+   - **Cara pembuatan PR**: gunakan `gh pr create --base master --title "..." --body "..."` jika GitHub CLI tersedia; jika `gh` belum terpasang, **langsung buat PR melalui GitHub Web UI menggunakan browser subagent** pada `https://github.com/achso13/company-profile-sekolah/compare/master...<nama-branch>?expand=1`, lalu laporkan URL PR yang sudah berhasil dibuat ke user.
+4. **Jangan merge ke `master` tanpa persetujuan user**, karena merge ke `master` langsung memicu auto-deploy ke lingkungan production (**Vercel** & **Render**).
 
 ### E. File yang Dilarang Di-commit
 Pastikan file berikut tetap tercantum di `.gitignore` dan tidak pernah masuk ke commit:
