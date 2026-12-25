@@ -144,7 +144,7 @@ export const ExtracurricularsManagerPage: React.FC = () => {
         onOk={() => form.submit()}
         confirmLoading={saving}
         width={650}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form form={form} layout="vertical" onFinish={handleSave}>
           <Form.Item name="name" label="Nama Ekstrakurikuler" rules={[{ required: true }]}>

@@ -177,7 +177,7 @@ export const OrgChartPage: React.FC = () => {
       {/* Section 2: Filterable Teacher & Staff Directory */}
       <section className="py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
                 <Users className="h-4 w-4" aria-hidden="true" />
@@ -188,7 +188,7 @@ export const OrgChartPage: React.FC = () => {
               </h2>
             </div>
 
-            <div className="relative w-full md:w-72">
+            <div className="relative w-full shrink-0 sm:max-w-sm lg:w-80">
               <label htmlFor="org-search" className="sr-only">
                 Cari nama atau jabatan guru dan staf
               </label>

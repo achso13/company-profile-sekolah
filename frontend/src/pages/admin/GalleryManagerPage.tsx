@@ -156,7 +156,7 @@ export const GalleryManagerPage: React.FC = () => {
         onOk={() => form.submit()}
         confirmLoading={saving}
         width={620}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form form={form} layout="vertical" onFinish={handleSave}>
           <Form.Item name="title" label="Judul Foto" rules={[{ required: true }]}>

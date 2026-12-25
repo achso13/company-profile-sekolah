@@ -152,7 +152,7 @@ export const AnnouncementsManagerPage: React.FC = () => {
         onOk={() => form.submit()}
         confirmLoading={saving}
         width={680}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form form={form} layout="vertical" onFinish={handleSave}>
           <Form.Item name="title" label="Judul" rules={[{ required: true }]}>

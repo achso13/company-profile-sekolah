@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Card, Divider, Form, Input, Space, Switch, Typography, message } from 'antd';
+import { Button, Card, Divider, Form, Input, Space, Spin, Switch, Typography, message } from 'antd';
 import { MinusCircleOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons';
 import api from '../../services/api';
 import { ImageUploadInput } from '../../components/admin/ImageUploadInput';
@@ -31,7 +31,6 @@ export const PPDBManagerPage: React.FC = () => {
 
   return (
     <Card
-      loading={loading}
       title={<Typography.Title level={4} style={{ margin: 0, fontFamily: '"Montserrat", sans-serif' }}>Pengaturan Informasi PPDB</Typography.Title>}
       extra={
         <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={() => form.submit()}>
@@ -39,6 +38,7 @@ export const PPDBManagerPage: React.FC = () => {
         </Button>
       }
     >
+      <Spin spinning={loading}>
       <Form form={form} layout="vertical" onFinish={handleSave}>
         <div className="grid gap-4 sm:grid-cols-3">
           <Form.Item name="academic_year" label="Tahun Ajaran" rules={[{ required: true }]}>
@@ -182,6 +182,7 @@ export const PPDBManagerPage: React.FC = () => {
           )}
         </Form.List>
       </Form>
+      </Spin>
     </Card>
   );
 };

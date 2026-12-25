@@ -66,6 +66,46 @@ body.recaptcha-badge-visible .floating-wa-cta {
   bottom: 5.75rem;
 }
 
+/* Give the footer extra bottom breathing room on /kontak so scrolled footer links clear both
+   the reCAPTCHA badge and the lifted WhatsApp CTA. */
+body.recaptcha-badge-visible footer {
+  padding-bottom: 4.5rem;
+}
+
+/* Prevent Ant Design CMS Card headers (title + extra CTA button) from overlapping or clipping on mobile */
+.ant-card .ant-card-head {
+  padding-block: 12px;
+}
+.ant-card .ant-card-head-wrapper {
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.ant-card .ant-card-head-title {
+  flex: 1 1 200px;
+  padding-block: 0;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.ant-card .ant-card-extra {
+  padding-block: 0;
+  margin-inline-start: auto;
+}
+@media (max-width: 639px) {
+  .ant-card .ant-card-head {
+    padding-inline: 16px;
+  }
+  .ant-card .ant-card-body {
+    padding: 16px;
+  }
+  .ant-card .ant-card-head-title {
+    flex: 1 1 100%;
+  }
+  .ant-card .ant-card-extra {
+    margin-inline-start: 0;
+  }
+}
+
 /* Respect user reduced-motion preference (R-39) */
 @media (prefers-reduced-motion: reduce) {
   html {

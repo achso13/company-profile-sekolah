@@ -140,7 +140,7 @@ export const SlidersManagerPage: React.FC = () => {
         onOk={() => form.submit()}
         confirmLoading={saving}
         width={680}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form form={form} layout="vertical" onFinish={handleSave}>
           <Form.Item name="badge" label="Label Badge Atas (Opsional)">

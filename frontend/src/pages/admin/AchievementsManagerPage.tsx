@@ -156,7 +156,7 @@ export const AchievementsManagerPage: React.FC = () => {
         onOk={() => form.submit()}
         confirmLoading={saving}
         width={650}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form form={form} layout="vertical" onFinish={handleSave}>
           <Form.Item name="title" label="Nama Lomba / Kejuaraan" rules={[{ required: true }]}>
