@@ -152,7 +152,17 @@ Render Free Web Service akan *spin down* setelah **15 menit** tanpa request masu
    - **Monitoring Interval**: `5 minutes`
 3. Simpan monitor — UptimeRobot akan mengirim request `HEAD /health` otomatis tiap 5 menit dan mengirim email jika server bermasalah.
 
-> **Catatan Kuota Render Free Tier:** Setiap akun Render mendapatkan **750 jam/bulan** gratis. Satu web service yang menyala 24/7 membutuhkan maksimal `31 × 24 = 744 jam/bulan` (masih masuk kuota gratis). Jika Anda memiliki lebih dari satu Free Web Service di akun Render yang sama, batasi jadwal ping pada jam aktif saja (misalnya `06:00–22:00 WIB`).
+> **Catatan Kuota Render Free Tier:** Setiap akun Render mendapatkan **750 jam/bulan** gratis. Satu web service yang menyala 24/7 membutuhkan maksimal `31 × 24 = 744 jam/bulan` (masih masuk kuota gratis). Jika Anda memiliki lebih dari satu Free Web Service di akun Render yang sama, batasi jadwal ping pada jam aktif saja (misalnya `09:00–18:00 WIB`).
+
+#### Notifikasi Status Ping ke Telegram (Opsional)
+Agar setiap ping dari `cron-job.org` juga mengirim laporan status (`OK` / `DEGRADED`, latensi DB, dan waktu WIB) langsung ke Telegram:
+1. Buat bot baru lewat **@BotFather** di Telegram (`/newbot`) lalu salin **Bot Token** -> isi ke env Render `TELEGRAM_BOT_TOKEN`.
+2. Buka bot yang baru dibuat dan klik **Start**, lalu ambil **Chat ID** Anda (misalnya via **@userinfobot**) -> isi ke env Render `TELEGRAM_CHAT_ID`.
+3. *(Disarankan)* Tambahkan env Render `HEALTH_NOTIFY_KEY=<kunci-rahasia-bebas>` agar orang lain tidak bisa memicu spam notifikasi.
+4. Ubah URL di `cron-job.org` menjadi:
+   - Kirim laporan setiap ping: `https://<nama-service-render>.onrender.com/health?notify=telegram&key=<HEALTH_NOTIFY_KEY>`
+   - Kirim hanya jika DB bermasalah: `https://<nama-service-render>.onrender.com/health?notify=error&key=<HEALTH_NOTIFY_KEY>`
+   *(Jika `HEALTH_NOTIFY_KEY` dikosongkan, cukup pakai `?notify=telegram`. Endpoint `/health` biasa tanpa `?notify` tidak akan mengirim pesan Telegram.)*
 
 ---
 

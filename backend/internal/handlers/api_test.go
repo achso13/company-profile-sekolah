@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/gin-gonic/gin"
@@ -57,7 +58,7 @@ func setupTestRouter(t *testing.T) (*gin.Engine, *gorm.DB) {
 	authHandler := handlers.NewAuthHandler(db, cfg, nil)
 	publicHandler := handlers.NewPublicHandler(db, nil)
 	adminHandler := handlers.NewAdminHandler(db, storage)
-	healthHandler := handlers.NewHealthHandler(db)
+	healthHandler := handlers.NewHealthHandler(db, nil, "")
 
 	r := gin.New()
 	r.GET("/health", healthHandler.Check)
@@ -415,6 +416,96 @@ func TestHealthEndpoint(t *testing.T) {
 		}
 		if body.Status != "degraded" || body.Database != "error" {
 			t.Fatalf("unexpected degraded health body: %+v", body)
+		}
+	})
+
+	t.Run("GET and HEAD /health with ?notify=telegram sends Telegram notification and enforces notify key", func(t *testing.T) {
+		var sentMessages []string
+		tgSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var payload struct {
+				Text string `json:"text"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&payload)
+			sentMessages = append(sentMessages, payload.Text)
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"ok":true}`))
+		}))
+		defer tgSrv.Close()
+
+		_, freshDB := setupTestRouter(t)
+		notifier := services.NewTelegramNotifier("123:TOKEN", "987654")
+		notifier.SetBaseURL(tgSrv.URL)
+
+		healthH := handlers.NewHealthHandler(freshDB, notifier, "my-secret-key")
+		router := gin.New()
+		router.GET("/health", healthH.Check)
+		router.HEAD("/health", healthH.Check)
+
+		// Plain /health (no ?notify) should NOT send Telegram
+		wPlain := performJSON(router, http.MethodGet, "/health", nil, "")
+		if wPlain.Code != http.StatusOK {
+			t.Fatalf("expected 200 on plain /health, got %d", wPlain.Code)
+		}
+		if len(sentMessages) != 0 {
+			t.Fatalf("expected 0 telegram messages on plain /health, got %d", len(sentMessages))
+		}
+
+		// ?notify=telegram without key -> unauthorized, still returns 200 OK
+		wUnauth := performJSON(router, http.MethodGet, "/health?notify=telegram", nil, "")
+		if wUnauth.Code != http.StatusOK {
+			t.Fatalf("expected 200, got %d", wUnauth.Code)
+		}
+		var unauthBody map[string]interface{}
+		_ = json.Unmarshal(wUnauth.Body.Bytes(), &unauthBody)
+		if unauthBody["telegram"] != "unauthorized" || len(sentMessages) != 0 {
+			t.Fatalf("expected telegram=unauthorized and 0 messages, got %+v (%d msgs)", unauthBody, len(sentMessages))
+		}
+
+		// ?notify=telegram&key=my-secret-key -> sent
+		wSent := performJSON(router, http.MethodGet, "/health?notify=telegram&key=my-secret-key", nil, "")
+		if wSent.Code != http.StatusOK {
+			t.Fatalf("expected 200, got %d", wSent.Code)
+		}
+		var sentBody map[string]interface{}
+		_ = json.Unmarshal(wSent.Body.Bytes(), &sentBody)
+		if sentBody["telegram"] != "sent" || len(sentMessages) != 1 {
+			t.Fatalf("expected telegram=sent and 1 message, got %+v (%d msgs)", sentBody, len(sentMessages))
+		}
+		if !strings.Contains(sentMessages[0], "Ping Render Berhasil") || !strings.Contains(sentMessages[0], "WIB") {
+			t.Fatalf("unexpected telegram message content: %s", sentMessages[0])
+		}
+
+		// HEAD /health?notify=telegram with header X-Health-Notify-Key -> also sends Telegram
+		reqHead := httptest.NewRequest(http.MethodHead, "/health?notify=telegram", nil)
+		reqHead.Header.Set("X-Health-Notify-Key", "my-secret-key")
+		wHead := httptest.NewRecorder()
+		router.ServeHTTP(wHead, reqHead)
+		if wHead.Code != http.StatusOK || wHead.Body.Len() != 0 || len(sentMessages) != 2 {
+			t.Fatalf("expected HEAD 200 empty body and 2 messages, got code=%d body=%d msgs=%d", wHead.Code, wHead.Body.Len(), len(sentMessages))
+		}
+
+		// ?notify=error when healthy -> skipped
+		wSkip := performJSON(router, http.MethodGet, "/health?notify=error&key=my-secret-key", nil, "")
+		var skipBody map[string]interface{}
+		_ = json.Unmarshal(wSkip.Body.Bytes(), &skipBody)
+		if skipBody["telegram"] != "skipped" || len(sentMessages) != 2 {
+			t.Fatalf("expected telegram=skipped when healthy, got %+v (%d msgs)", skipBody, len(sentMessages))
+		}
+
+		// ?notify=error when DB closed -> sends degraded alert
+		sqlDB, _ := freshDB.DB()
+		_ = sqlDB.Close()
+		wAlert := performJSON(router, http.MethodGet, "/health?notify=error&key=my-secret-key", nil, "")
+		if wAlert.Code != http.StatusServiceUnavailable {
+			t.Fatalf("expected 503 when DB closed, got %d", wAlert.Code)
+		}
+		var alertBody map[string]interface{}
+		_ = json.Unmarshal(wAlert.Body.Bytes(), &alertBody)
+		if alertBody["telegram"] != "sent" || len(sentMessages) != 3 {
+			t.Fatalf("expected telegram=sent on degraded alert, got %+v (%d msgs)", alertBody, len(sentMessages))
+		}
+		if !strings.Contains(sentMessages[2], "Ping Render Bermasalah") {
+			t.Fatalf("expected degraded alert text, got: %s", sentMessages[2])
 		}
 	})
 }
