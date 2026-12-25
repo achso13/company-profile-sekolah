@@ -11,11 +11,12 @@ import {
   Trophy,
 } from 'lucide-react';
 import api from '../../services/api';
+import { AnimatedCounter } from '../../components/public/AnimatedCounter';
 import { ErrorNotice } from '../../components/public/ErrorNotice';
 import { HeroSliderSection } from '../../components/public/HeroSliderSection';
 import { useSettings } from '../../context/SettingsContext';
 import type { HomePayload } from '../../types';
-import { formatDateID, formatNumber } from '../../utils/format';
+import { formatDateID } from '../../utils/format';
 
 const FALLBACK_CAMPUS_IMG =
   'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1000&q=80';
@@ -74,17 +75,17 @@ export const HomePage: React.FC = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <dl className="grid grid-cols-2 divide-y divide-slate-200 sm:divide-y-0 md:grid-cols-4 md:divide-x">
             {[
-              { label: 'Peserta Didik Aktif', value: `${formatNumber(settings.stats_students)}+` },
-              { label: 'Pendidik & Staf', value: `${formatNumber(settings.stats_teachers)}+` },
-              { label: 'Lulusan & Alumni', value: `${formatNumber(settings.stats_alumni)}+` },
-              { label: 'Prestasi Tercatat', value: `${formatNumber(settings.stats_achievements)}+` },
+              { label: 'Peserta Didik Aktif', value: settings.stats_students || 0 },
+              { label: 'Pendidik & Staf', value: settings.stats_teachers || 0 },
+              { label: 'Lulusan & Alumni', value: settings.stats_alumni || 0 },
+              { label: 'Prestasi Tercatat', value: settings.stats_achievements || 0 },
             ].map((stat) => (
               <div key={stat.label} className="py-6 pr-4 md:px-6 md:py-8 first:md:pl-0">
                 <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-600">
                   {stat.label}
                 </dt>
                 <dd className="mt-1.5 font-display text-3xl font-bold tabular-nums text-navy-900 sm:text-4xl">
-                  {stat.value}
+                  <AnimatedCounter value={stat.value} suffix="+" />
                 </dd>
               </div>
             ))}

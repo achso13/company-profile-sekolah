@@ -1,9 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Award, CheckCircle2, Compass, GraduationCap, Shield, Target } from 'lucide-react';
+import { AnimatedCounter } from '../../components/public/AnimatedCounter';
 import { PageHeader } from '../../components/public/PageHeader';
 import { useSettings } from '../../context/SettingsContext';
-import { formatNumber } from '../../utils/format';
 
 export const AboutPage: React.FC = () => {
   const { settings } = useSettings();
@@ -62,25 +62,25 @@ export const AboutPage: React.FC = () => {
                 <div className="mt-6 grid grid-cols-2 gap-5">
                   <div className="rounded-xl bg-white/5 p-4 border border-white/10">
                     <div className="font-display text-3xl font-bold text-gold-300">
-                      {settings.founded_year}
+                      <AnimatedCounter value={settings.founded_year || 1988} format={false} />
                     </div>
                     <div className="mt-1 text-xs text-navy-200">Tahun Berdiri</div>
                   </div>
                   <div className="rounded-xl bg-white/5 p-4 border border-white/10">
                     <div className="font-display text-3xl font-bold text-gold-300">
-                      {formatNumber(settings.stats_students)}+
+                      <AnimatedCounter value={settings.stats_students || 0} suffix="+" />
                     </div>
                     <div className="mt-1 text-xs text-navy-200">Siswa Aktif</div>
                   </div>
                   <div className="rounded-xl bg-white/5 p-4 border border-white/10">
                     <div className="font-display text-3xl font-bold text-gold-300">
-                      {formatNumber(settings.stats_teachers)}+
+                      <AnimatedCounter value={settings.stats_teachers || 0} suffix="+" />
                     </div>
                     <div className="mt-1 text-xs text-navy-200">Guru & Tenaga Kependidikan</div>
                   </div>
                   <div className="rounded-xl bg-white/5 p-4 border border-white/10">
                     <div className="font-display text-3xl font-bold text-gold-300">
-                      {formatNumber(settings.stats_alumni)}+
+                      <AnimatedCounter value={settings.stats_alumni || 0} suffix="+" />
                     </div>
                     <div className="mt-1 text-xs text-navy-200">Alumni Tersebar</div>
                   </div>
