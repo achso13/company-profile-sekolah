@@ -134,22 +134,22 @@ export const PublicLayout: React.FC = () => {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-[76px] lg:px-8">
           {/* Brand Logo */}
-          <Link to="/" className="group flex min-w-0 items-center gap-3">
+          <Link to="/" className="group flex min-w-0 items-center gap-2.5 sm:gap-3">
             {settings.logo_url ? (
               <img
                 src={settings.logo_url}
                 alt={settings.school_name}
                 width={42}
                 height={42}
-                className="h-10 w-10 shrink-0 rounded-lg object-contain"
+                className="h-9 w-9 shrink-0 rounded-lg object-contain sm:h-10 sm:w-10"
               />
             ) : (
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-gold-300 transition group-hover:bg-navy-800">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-gold-300 transition group-hover:bg-navy-800 sm:h-10 sm:w-10">
                 <GraduationCap className="h-5 w-5" aria-hidden="true" />
               </div>
             )}
             <div className="min-w-0 leading-tight">
-              <div className="truncate font-display text-base font-bold text-navy-900 sm:text-lg lg:text-xl">
+              <div className="truncate font-display text-[14.5px] font-bold text-navy-900 sm:text-lg lg:text-xl">
                 {settings.school_name}
               </div>
               <div className="hidden text-[11px] font-semibold uppercase tracking-[0.12em] text-gold-700 sm:block">
@@ -254,7 +254,7 @@ export const PublicLayout: React.FC = () => {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-semibold text-navy-900 transition hover:bg-slate-50 lg:hidden"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-navy-900 transition hover:bg-slate-50 sm:gap-2 sm:px-3.5 lg:hidden"
           >
             {mobileOpen ? (
               <>
@@ -328,7 +328,7 @@ export const PublicLayout: React.FC = () => {
 
       {/* Institutional Footer (Asymmetric 3-zone structure tailored to school portal, not template 4-col) */}
       <footer className="border-t-2 border-gold-400 bg-navy-950 text-navy-100">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 pb-24 pt-14 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-12">
             {/* Zone 1: School Identity (5 cols) */}
             <div className="lg:col-span-5">

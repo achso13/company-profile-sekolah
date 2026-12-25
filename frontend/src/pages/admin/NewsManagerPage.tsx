@@ -263,7 +263,7 @@ export const NewsManagerPage: React.FC = () => {
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         width={820}
-        destroyOnClose
+        destroyOnHidden
         extra={
           <Space>
             <Button onClick={() => setDrawerOpen(false)}>Batal</Button>

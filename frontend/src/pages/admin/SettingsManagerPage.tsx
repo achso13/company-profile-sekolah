@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Card, Form, Input, InputNumber, Space, Tabs, Typography, message } from 'antd';
+import { Button, Card, Form, Input, InputNumber, Space, Spin, Tabs, Typography, message } from 'antd';
 import { MinusCircleOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons';
 import api from '../../services/api';
 import { ImageUploadInput } from '../../components/admin/ImageUploadInput';
@@ -34,7 +34,6 @@ export const SettingsManagerPage: React.FC = () => {
 
   return (
     <Card
-      loading={loading}
       title={<Typography.Title level={4} style={{ margin: 0, fontFamily: '"Montserrat", sans-serif' }}>Pengaturan Identitas & Profil Sekolah</Typography.Title>}
       extra={
         <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={() => form.submit()}>
@@ -42,6 +41,7 @@ export const SettingsManagerPage: React.FC = () => {
         </Button>
       }
     >
+      <Spin spinning={loading}>
       <Form form={form} layout="vertical" onFinish={handleSave}>
         <Tabs
           items={[
@@ -215,6 +215,7 @@ export const SettingsManagerPage: React.FC = () => {
           ]}
         />
       </Form>
+      </Spin>
     </Card>
   );
 };

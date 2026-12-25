@@ -158,7 +158,7 @@ export const FacilitiesManagerPage: React.FC = () => {
         onOk={() => form.submit()}
         confirmLoading={saving}
         width={680}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form form={form} layout="vertical" onFinish={handleSave}>
           <div className="grid gap-4 sm:grid-cols-2">
