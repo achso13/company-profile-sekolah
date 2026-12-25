@@ -57,8 +57,11 @@ func setupTestRouter(t *testing.T) (*gin.Engine, *gorm.DB) {
 	authHandler := handlers.NewAuthHandler(db, cfg, nil)
 	publicHandler := handlers.NewPublicHandler(db, nil)
 	adminHandler := handlers.NewAdminHandler(db, storage)
+	healthHandler := handlers.NewHealthHandler(db)
 
 	r := gin.New()
+	r.GET("/health", healthHandler.Check)
+	r.HEAD("/health", healthHandler.Check)
 	api := r.Group("/api")
 	{
 		auth := api.Group("/auth")
@@ -351,6 +354,67 @@ func TestAuthAndAdminRBAC(t *testing.T) {
 		wDash := performJSON(r, http.MethodGet, "/api/admin/dashboard", nil, adminToken)
 		if wDash.Code != http.StatusOK {
 			t.Fatalf("expected 200 for dashboard, got %d", wDash.Code)
+		}
+	})
+}
+
+func TestHealthEndpoint(t *testing.T) {
+	r, db := setupTestRouter(t)
+
+	t.Run("GET /health returns 200 OK with database ok and no-store header", func(t *testing.T) {
+		w := performJSON(r, http.MethodGet, "/health", nil, "")
+		if w.Code != http.StatusOK {
+			t.Fatalf("expected 200, got %d: %s", w.Code, w.Body.String())
+		}
+		if got := w.Header().Get("Cache-Control"); got != "no-store" {
+			t.Fatalf("expected Cache-Control no-store, got %q", got)
+		}
+		var body struct {
+			Status   string `json:"status"`
+			Database string `json:"database"`
+			Service  string `json:"service"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		if body.Status != "ok" || body.Database != "ok" || body.Service != "school-company-profile-api" {
+			t.Fatalf("unexpected health body: %+v", body)
+		}
+	})
+
+	t.Run("HEAD /health returns 200 OK with empty body for UptimeRobot and cron-job.org", func(t *testing.T) {
+		w := performJSON(r, http.MethodHead, "/health", nil, "")
+		if w.Code != http.StatusOK {
+			t.Fatalf("expected 200, got %d", w.Code)
+		}
+		if w.Body.Len() != 0 {
+			t.Fatalf("expected empty body for HEAD /health, got %q", w.Body.String())
+		}
+		if got := w.Header().Get("Cache-Control"); got != "no-store" {
+			t.Fatalf("expected Cache-Control no-store, got %q", got)
+		}
+	})
+
+	t.Run("GET /health returns 503 degraded when database connection is closed", func(t *testing.T) {
+		sqlDB, err := db.DB()
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = sqlDB.Close()
+
+		w := performJSON(r, http.MethodGet, "/health", nil, "")
+		if w.Code != http.StatusServiceUnavailable {
+			t.Fatalf("expected 503 when DB closed, got %d: %s", w.Code, w.Body.String())
+		}
+		var body struct {
+			Status   string `json:"status"`
+			Database string `json:"database"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		if body.Status != "degraded" || body.Database != "error" {
+			t.Fatalf("unexpected degraded health body: %+v", body)
 		}
 	})
 }
