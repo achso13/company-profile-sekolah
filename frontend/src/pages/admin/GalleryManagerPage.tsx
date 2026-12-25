@@ -95,7 +95,7 @@ export const GalleryManagerPage: React.FC = () => {
 
   return (
     <Card
-      title={<Typography.Title level={4} style={{ margin: 0 }}>Galeri Kegiatan Sekolah</Typography.Title>}
+      title={<Typography.Title level={4} style={{ margin: 0, fontFamily: '"Montserrat", sans-serif' }}>Galeri Kegiatan Sekolah</Typography.Title>}
       extra={
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
           Tambah Foto Galeri
@@ -139,9 +139,9 @@ export const GalleryManagerPage: React.FC = () => {
             width: 110,
             render: (_, r) => (
               <Space>
-                <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(r)} />
+                <Button size="small" icon={<EditOutlined />} aria-label={`Edit foto ${r.title}`} onClick={() => openEdit(r)} />
                 <Popconfirm title="Hapus foto ini?" onConfirm={() => handleDelete(r.id)}>
-                  <Button size="small" danger icon={<DeleteOutlined />} />
+                  <Button size="small" danger icon={<DeleteOutlined />} aria-label={`Hapus foto ${r.title}`} />
                 </Popconfirm>
               </Space>
             ),

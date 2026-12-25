@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Alert,
   Button,
   Card,
   Descriptions,
@@ -11,10 +12,16 @@ import {
   Space,
   Table,
   Tag,
+  Tooltip,
   Typography,
   message,
 } from 'antd';
-import { DeleteOutlined, EyeOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  EyeOutlined,
+  ReloadOutlined,
+  SearchOutlined,
+} from '@ant-design/icons';
 import api from '../../services/api';
 import type { ContactMessage } from '../../types';
 import { formatDateID } from '../../utils/format';
@@ -22,23 +29,42 @@ import { formatDateID } from '../../utils/format';
 export const MessagesManagerPage: React.FC = () => {
   const [items, setItems] = useState<ContactMessage[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'unread' | 'read' | 'replied'>('all');
   const [active, setActive] = useState<ContactMessage | null>(null);
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
+    setError('');
     try {
       const { data } = await api.get<ContactMessage[]>('/admin/messages');
       setItems(data || []);
+    } catch {
+      setError('Gagal memuat kotak masuk pesan. Coba muat ulang.');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
+
+  const filteredItems = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return items.filter((item) => {
+      const matchStatus = statusFilter === 'all' || item.status === statusFilter;
+      const matchSearch =
+        !q ||
+        item.name.toLowerCase().includes(q) ||
+        item.email.toLowerCase().includes(q) ||
+        item.subject.toLowerCase().includes(q);
+      return matchStatus && matchSearch;
+    });
+  }, [items, search, statusFilter]);
 
   const openDetail = async (record: ContactMessage) => {
     setActive(record);
@@ -75,19 +101,68 @@ export const MessagesManagerPage: React.FC = () => {
   };
 
   return (
-    <Card title={<Typography.Title level={4} style={{ margin: 0 }}>Kotak Masuk Pesan Pengunjung</Typography.Title>}>
+    <Card
+      title={
+        <Typography.Title level={4} style={{ margin: 0, fontFamily: '"Montserrat", sans-serif' }}>
+          Kotak Masuk Pesan Pengunjung
+        </Typography.Title>
+      }
+    >
+      {error && (
+        <Alert
+          type="error"
+          showIcon
+          message={error}
+          className="mb-4"
+          action={
+            <Button size="small" icon={<ReloadOutlined />} onClick={fetchData}>
+              Muat Ulang
+            </Button>
+          }
+        />
+      )}
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Input
+          allowClear
+          prefix={<SearchOutlined className="text-slate-500" />}
+          placeholder="Cari nama pengirim, email, atau subjek..."
+          aria-label="Cari pesan masuk"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="sm:max-w-sm"
+        />
+        <Select
+          aria-label="Filter status pesan"
+          value={statusFilter}
+          onChange={setStatusFilter}
+          style={{ minWidth: 180 }}
+          options={[
+            { value: 'all', label: `Semua Pesan (${items.length})` },
+            { value: 'unread', label: 'Belum Dibaca' },
+            { value: 'read', label: 'Sudah Dibaca' },
+            { value: 'replied', label: 'Sudah Dibalas' },
+          ]}
+        />
+      </div>
+
       <Table
         rowKey="id"
         loading={loading}
-        dataSource={items}
+        dataSource={filteredItems}
         scroll={{ x: 750 }}
+        locale={{
+          emptyText: search || statusFilter !== 'all'
+            ? 'Tidak ada pesan yang sesuai dengan filter.'
+            : 'Belum ada pesan masuk dari pengunjung website.',
+        }}
         columns={[
           {
             title: 'Pengirim',
             render: (_, r) => (
               <div>
                 <div className="font-semibold text-navy-900">{r.name}</div>
-                <div className="text-xs text-slate-500">{r.email}</div>
+                <div className="text-xs text-slate-600">{r.email}</div>
               </div>
             ),
           },
@@ -96,14 +171,14 @@ export const MessagesManagerPage: React.FC = () => {
             render: (_, r) => (
               <div>
                 <div className="font-medium text-navy-900">{r.subject}</div>
-                <div className="text-xs text-slate-500 line-clamp-1">{r.message}</div>
+                <div className="text-xs text-slate-600 line-clamp-1">{r.message}</div>
               </div>
             ),
           },
           {
             title: 'Status',
             dataIndex: 'status',
-            width: 110,
+            width: 120,
             render: (s: string) => (
               <Tag color={s === 'unread' ? 'gold' : s === 'replied' ? 'green' : 'blue'}>
                 {s === 'unread' ? 'Belum Dibaca' : s === 'replied' ? 'Dibalas' : 'Dibaca'}
@@ -121,9 +196,23 @@ export const MessagesManagerPage: React.FC = () => {
             width: 110,
             render: (_, r) => (
               <Space>
-                <Button size="small" icon={<EyeOutlined />} onClick={() => openDetail(r)} />
+                <Tooltip title="Baca detail pesan">
+                  <Button
+                    size="small"
+                    icon={<EyeOutlined />}
+                    aria-label={`Baca pesan dari ${r.name}`}
+                    onClick={() => openDetail(r)}
+                  />
+                </Tooltip>
                 <Popconfirm title="Hapus pesan ini?" onConfirm={() => handleDelete(r.id)}>
-                  <Button size="small" danger icon={<DeleteOutlined />} />
+                  <Tooltip title="Hapus pesan">
+                    <Button
+                      size="small"
+                      danger
+                      icon={<DeleteOutlined />}
+                      aria-label={`Hapus pesan dari ${r.name}`}
+                    />
+                  </Tooltip>
                 </Popconfirm>
               </Space>
             ),
