@@ -28,8 +28,8 @@ func main() {
 	}
 
 	storage := services.NewStorageService(cfg)
-	recaptcha := services.NewRecaptchaVerifier(cfg.RecaptchaSecretKey)
-	authHandler := handlers.NewAuthHandler(db, cfg)
+	recaptcha := services.NewRecaptchaVerifier(cfg.RecaptchaSecretKey, cfg.RecaptchaMinScore)
+	authHandler := handlers.NewAuthHandler(db, cfg, recaptcha)
 	publicHandler := handlers.NewPublicHandler(db, recaptcha)
 	adminHandler := handlers.NewAdminHandler(db, storage)
 

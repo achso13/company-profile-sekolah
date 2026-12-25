@@ -222,7 +222,7 @@ func (h *PublicHandler) SubmitContact(c *gin.Context) {
 	}
 
 	if h.recaptcha != nil && h.recaptcha.IsEnabled() {
-		if err := h.recaptcha.Verify(req.RecaptchaToken, c.ClientIP()); err != nil {
+		if err := h.recaptcha.Verify(req.RecaptchaToken, c.ClientIP(), "contact"); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}

@@ -21,6 +21,7 @@ type Config struct {
 	PublicBaseURL          string
 	EnableSeed             bool
 	RecaptchaSecretKey     string
+	RecaptchaMinScore      float64
 }
 
 func Load() *Config {
@@ -42,6 +43,11 @@ func Load() *Config {
 
 	enableSeed := strings.ToLower(getEnv("ENABLE_SEED", "true")) != "false"
 
+	recaptchaMinScore, err := strconv.ParseFloat(getEnv("RECAPTCHA_MIN_SCORE", "0.5"), 64)
+	if err != nil || recaptchaMinScore <= 0 || recaptchaMinScore > 1 {
+		recaptchaMinScore = 0.5
+	}
+
 	return &Config{
 		Port:                   getEnv("PORT", "8080"),
 		AppEnv:                 getEnv("APP_ENV", "development"),
@@ -55,6 +61,7 @@ func Load() *Config {
 		PublicBaseURL:          strings.TrimRight(getEnv("PUBLIC_BASE_URL", "http://localhost:8080"), "/"),
 		EnableSeed:             enableSeed,
 		RecaptchaSecretKey:     strings.TrimSpace(os.Getenv("RECAPTCHA_SECRET_KEY")),
+		RecaptchaMinScore:      recaptchaMinScore,
 	}
 }
 

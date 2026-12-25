@@ -1,17 +1,33 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Alert, Button, Form, Input, Typography } from 'antd';
 import { ArrowLeftOutlined, LockOutlined, MailOutlined } from '@ant-design/icons';
+import { RecaptchaNotice } from '../../components/public/RecaptchaNotice';
 import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
+import { executeRecaptchaV3, preloadRecaptchaV3 } from '../../utils/recaptcha';
 
-export const AdminLoginPage: React.FC = () => {
+interface AdminLoginPageProps {
+  recaptchaSiteKey?: string;
+}
+
+export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
+  recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '',
+}) => {
   const { user, login } = useAuth();
   const { settings } = useSettings();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [form] = Form.useForm();
+
+  const recaptchaEnabled = recaptchaSiteKey.trim().length > 0;
+
+  useEffect(() => {
+    if (recaptchaEnabled) {
+      preloadRecaptchaV3(recaptchaSiteKey);
+    }
+  }, [recaptchaEnabled, recaptchaSiteKey]);
 
   if (user) {
     return <Navigate to="/admin" replace />;
@@ -21,11 +37,16 @@ export const AdminLoginPage: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      await login(values.email, values.password);
+      let recaptchaToken = '';
+      if (recaptchaEnabled) {
+        recaptchaToken = await executeRecaptchaV3(recaptchaSiteKey, 'login');
+      }
+      await login(values.email, values.password, recaptchaToken || undefined);
       navigate('/admin', { replace: true });
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { error?: string } } })?.response?.data?.error ||
+        (err instanceof Error ? err.message : '') ||
         'Gagal masuk. Periksa kembali email dan password Anda, lalu pastikan koneksi server aktif.';
       setError(msg);
     } finally {
@@ -129,6 +150,7 @@ export const AdminLoginPage: React.FC = () => {
           >
             Masuk ke Dashboard CMS
           </Button>
+          <RecaptchaNotice visible={recaptchaEnabled} />
         </Form>
 
         {/* Compact Demo Credential Helper */}

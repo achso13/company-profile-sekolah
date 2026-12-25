@@ -6,7 +6,7 @@ interface AuthContextValue {
   user: User | null;
   token: string | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, recaptchaToken?: string) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
 }
@@ -56,8 +56,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const login = async (email: string, password: string) => {
-    const { data } = await api.post<{ token: string; user: User }>('/auth/login', { email, password });
+  const login = async (email: string, password: string, recaptchaToken?: string) => {
+    const payload = recaptchaToken
+      ? { email, password, recaptcha_token: recaptchaToken }
+      : { email, password };
+    const { data } = await api.post<{ token: string; user: User }>('/auth/login', payload);
     localStorage.setItem('cms_token', data.token);
     localStorage.setItem('cms_user', JSON.stringify(data.user));
     setToken(data.token);

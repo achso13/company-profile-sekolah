@@ -14,18 +14,25 @@ const defaultRecaptchaVerifyURL = "https://www.google.com/recaptcha/api/siteveri
 
 type RecaptchaVerifier struct {
 	secretKey  string
+	minScore   float64
 	verifyURL  string
 	httpClient *http.Client
 }
 
 type recaptchaSiteVerifyResponse struct {
 	Success    bool     `json:"success"`
+	Score      float64  `json:"score"`
+	Action     string   `json:"action"`
 	ErrorCodes []string `json:"error-codes"`
 }
 
-func NewRecaptchaVerifier(secretKey string) *RecaptchaVerifier {
+func NewRecaptchaVerifier(secretKey string, minScore float64) *RecaptchaVerifier {
+	if minScore <= 0 || minScore > 1 {
+		minScore = 0.5
+	}
 	return &RecaptchaVerifier{
 		secretKey: strings.TrimSpace(secretKey),
+		minScore:  minScore,
 		verifyURL: defaultRecaptchaVerifyURL,
 		httpClient: &http.Client{
 			Timeout: 10 * time.Second,
@@ -43,14 +50,15 @@ func (v *RecaptchaVerifier) IsEnabled() bool {
 	return v != nil && v.secretKey != ""
 }
 
-func (v *RecaptchaVerifier) Verify(token, remoteIP string) error {
+// Verify checks a Google reCAPTCHA v3 token, validating success, action match, and minimum score.
+func (v *RecaptchaVerifier) Verify(token, remoteIP, expectedAction string) error {
 	if !v.IsEnabled() {
 		return nil
 	}
 
 	token = strings.TrimSpace(token)
 	if token == "" {
-		return errors.New("verifikasi reCAPTCHA wajib diselesaikan terlebih dahulu")
+		return errors.New("token verifikasi keamanan reCAPTCHA tidak ditemukan. Silakan muat ulang halaman dan coba lagi")
 	}
 
 	form := url.Values{}
@@ -76,7 +84,15 @@ func (v *RecaptchaVerifier) Verify(token, remoteIP string) error {
 	}
 
 	if !parsed.Success {
-		return errors.New("verifikasi reCAPTCHA tidak valid atau kedaluwarsa, silakan centang ulang")
+		return errors.New("verifikasi reCAPTCHA v3 tidak valid atau kedaluwarsa, silakan coba lagi")
+	}
+
+	if expectedAction != "" && parsed.Action != expectedAction {
+		return errors.New("aksi verifikasi reCAPTCHA tidak sesuai dengan permintaan")
+	}
+
+	if parsed.Score < v.minScore {
+		return errors.New("permintaan terdeteksi mencurigakan oleh sistem keamanan (reCAPTCHA). Silakan coba kembali")
 	}
 
 	return nil

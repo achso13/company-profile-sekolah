@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
 import api from '../../services/api';
 import { PageHeader } from '../../components/public/PageHeader';
-import { RecaptchaBox } from '../../components/public/RecaptchaBox';
+import { RecaptchaNotice } from '../../components/public/RecaptchaNotice';
 import { useSettings } from '../../context/SettingsContext';
 import { buildWhatsappURL } from '../../utils/format';
+import { executeRecaptchaV3, preloadRecaptchaV3 } from '../../utils/recaptcha';
 
 interface ContactPageProps {
   recaptchaSiteKey?: string;
@@ -21,43 +22,43 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     subject: '',
     message: '',
   });
-  const [recaptchaToken, setRecaptchaToken] = useState('');
-  const [recaptchaResetSignal, setRecaptchaResetSignal] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
   const recaptchaEnabled = recaptchaSiteKey.trim().length > 0;
 
+  useEffect(() => {
+    if (recaptchaEnabled) {
+      preloadRecaptchaV3(recaptchaSiteKey);
+    }
+  }, [recaptchaEnabled, recaptchaSiteKey]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSuccessMsg('');
     setErrorMsg('');
-
-    if (recaptchaEnabled && !recaptchaToken) {
-      setErrorMsg('Mohon selesaikan verifikasi Google reCAPTCHA terlebih dahulu sebelum mengirim pesan.');
-      return;
-    }
-
     setSubmitting(true);
+
     try {
+      let recaptchaToken = '';
+      if (recaptchaEnabled) {
+        recaptchaToken = await executeRecaptchaV3(recaptchaSiteKey, 'contact');
+      }
       const payload = recaptchaEnabled
         ? { ...form, recaptcha_token: recaptchaToken }
         : form;
       const { data } = await api.post<{ message: string }>('/public/contact', payload);
       setSuccessMsg(data.message || 'Pesan Anda berhasil dikirim!');
       setForm({ name: '', email: '', phone: '', subject: '', message: '' });
-      if (recaptchaEnabled) {
-        setRecaptchaToken('');
-        setRecaptchaResetSignal((n) => n + 1);
-      }
     } catch (err: unknown) {
       const apiErr = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      setErrorMsg(apiErr || 'Gagal mengirim pesan. Pastikan semua kolom diisi dengan benar.');
-      if (recaptchaEnabled) {
-        setRecaptchaToken('');
-        setRecaptchaResetSignal((n) => n + 1);
-      }
+      const fallbackErr = err instanceof Error ? err.message : '';
+      setErrorMsg(
+        apiErr ||
+          fallbackErr ||
+          'Gagal mengirim pesan. Pastikan semua kolom diisi dengan benar.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -245,29 +246,17 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                     />
                   </div>
 
-                  {recaptchaEnabled && (
-                    <div>
-                      <RecaptchaBox
-                        siteKey={recaptchaSiteKey}
-                        onChange={(token) => {
-                          setRecaptchaToken(token);
-                          if (token && errorMsg.includes('reCAPTCHA')) {
-                            setErrorMsg('');
-                          }
-                        }}
-                        resetSignal={recaptchaResetSignal}
-                      />
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-navy-900 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-navy-800 disabled:opacity-60"
-                  >
-                    <Send className="h-4 w-4" />
-                    {submitting ? 'Mengirim Pesan...' : 'Kirim Pesan'}
-                  </button>
+                  <div>
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-navy-900 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-navy-800 disabled:opacity-60"
+                    >
+                      <Send className="h-4 w-4" />
+                      {submitting ? 'Mengirim Pesan...' : 'Kirim Pesan'}
+                    </button>
+                    <RecaptchaNotice visible={recaptchaEnabled} />
+                  </div>
                 </form>
               </div>
             </div>
