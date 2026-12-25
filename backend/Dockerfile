@@ -1,4 +1,4 @@
-# Multi-stage Dockerfile untuk deploy gratis di Koyeb / Render
+# Multi-stage Dockerfile untuk deploy gratis di Render (Web Service - Docker)
 FROM golang:1.24-alpine AS builder
 
 ENV GOTOOLCHAIN=auto
