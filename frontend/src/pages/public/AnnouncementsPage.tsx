@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Calendar, Download, MapPin, Megaphone, Pin } from 'lucide-react';
 import api from '../../services/api';
+import { ErrorNotice } from '../../components/public/ErrorNotice';
 import { PageHeader } from '../../components/public/PageHeader';
 import type { Announcement } from '../../types';
 import { formatDateID } from '../../utils/format';
@@ -9,17 +10,23 @@ export const AnnouncementsPage: React.FC = () => {
   const [items, setItems] = useState<Announcement[]>([]);
   const [filter, setFilter] = useState<'all' | 'pengumuman' | 'agenda'>('all');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  useEffect(() => {
+  const loadItems = useCallback(() => {
     setLoading(true);
+    setError(false);
     api
       .get<Announcement[]>('/public/announcements', {
         params: filter === 'all' ? {} : { type: filter },
       })
       .then((res) => setItems(res.data || []))
-      .catch(() => {})
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, [filter]);
+
+  useEffect(() => {
+    loadItems();
+  }, [loadItems]);
 
   return (
     <div className="bg-white">
@@ -54,7 +61,9 @@ export const AnnouncementsPage: React.FC = () => {
           </div>
 
           <div className="mt-8 space-y-5">
-            {loading ? (
+            {error ? (
+              <ErrorNotice title="Pengumuman dan agenda gagal dimuat" onRetry={loadItems} />
+            ) : loading ? (
               [1, 2, 3].map((i) => <div key={i} className="h-36 animate-pulse rounded-2xl bg-slate-100" />)
             ) : items.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 bg-slate-50 py-16 text-center text-slate-500">
@@ -71,10 +80,10 @@ export const AnnouncementsPage: React.FC = () => {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase ${
+                        className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold uppercase ${
                           item.type === 'agenda'
-                            ? 'bg-navy-800 text-white'
-                            : 'bg-gold-500 text-white'
+                            ? 'bg-navy-900 text-white'
+                            : 'bg-gold-400 text-navy-950'
                         }`}
                       >
                         {item.type === 'agenda' ? (
@@ -91,8 +100,9 @@ export const AnnouncementsPage: React.FC = () => {
                       )}
                     </div>
                     {item.event_date && (
-                      <span className="text-xs font-semibold text-navy-700">
-                        📅 {formatDateID(item.event_date)}
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy-800">
+                        <Calendar className="h-3.5 w-3.5 text-gold-700" aria-hidden="true" />
+                        <span>{formatDateID(item.event_date)}</span>
                       </span>
                     )}
                   </div>

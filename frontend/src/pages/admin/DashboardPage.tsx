@@ -147,7 +147,7 @@ export const DashboardPage: React.FC = () => {
                 >
                   <List.Item.Meta
                     title={msg.subject}
-                    description={`${msg.name} (${msg.email}) — ${formatDateID(msg.created_at)}`}
+                    description={`${msg.name} (${msg.email}) · ${formatDateID(msg.created_at)}`}
                   />
                 </List.Item>
               )}

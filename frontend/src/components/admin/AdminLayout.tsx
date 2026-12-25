@@ -149,7 +149,7 @@ export const AdminLayout: React.FC = () => {
         style={{ background: '#0A1C34' }}
       >
         <div className="flex h-16 items-center gap-2.5 border-b border-white/10 px-4">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gold-500 text-white font-serif font-bold text-base">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gold-400 font-serif text-base font-bold text-navy-950">
             S
           </div>
           {!collapsed && (

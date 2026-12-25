@@ -214,7 +214,7 @@ export const OrgMembersManagerPage: React.FC = () => {
                 placeholder="Kosongkan jika Pimpinan Tertinggi"
                 options={items
                   .filter((m) => m.is_leadership && m.id !== editing?.id)
-                  .map((m) => ({ value: m.id, label: `${m.position} — ${m.name}` }))}
+                  .map((m) => ({ value: m.id, label: `${m.position} (${m.name})` }))}
               />
             </Form.Item>
           </div>

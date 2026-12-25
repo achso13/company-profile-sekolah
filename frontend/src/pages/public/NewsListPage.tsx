@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Eye, Search, User } from 'lucide-react';
 import api from '../../services/api';
+import { ErrorNotice } from '../../components/public/ErrorNotice';
 import { PageHeader } from '../../components/public/PageHeader';
 import type { NewsPost } from '../../types';
 import { formatDateID } from '../../utils/format';
@@ -22,10 +23,12 @@ export const NewsListPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const limit = 9;
 
-  useEffect(() => {
+  const loadNews = useCallback(() => {
     setLoading(true);
+    setError(false);
     api
       .get<NewsResponse>('/public/news', {
         params: { category: category === 'Semua' ? '' : category, search, page, limit },
@@ -35,9 +38,13 @@ export const NewsListPage: React.FC = () => {
         setTotal(res.data.total || 0);
         if (res.data.categories) setCategories(res.data.categories);
       })
-      .catch(() => {})
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, [category, search, page]);
+
+  useEffect(() => {
+    loadNews();
+  }, [loadNews]);
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
@@ -75,8 +82,12 @@ export const NewsListPage: React.FC = () => {
             </div>
 
             <div className="relative w-full md:w-72">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <label htmlFor="news-search" className="sr-only">
+                Cari berita sekolah
+              </label>
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
               <input
+                id="news-search"
                 type="text"
                 value={search}
                 onChange={(e) => {
@@ -84,13 +95,17 @@ export const NewsListPage: React.FC = () => {
                   setPage(1);
                 }}
                 placeholder="Cari berita..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-navy-500 focus:bg-white"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-navy-900 transition focus:border-navy-700"
               />
             </div>
           </div>
 
           {/* Grid */}
-          {loading ? (
+          {error ? (
+            <div className="mt-10">
+              <ErrorNotice title="Daftar berita gagal dimuat" onRetry={loadNews} />
+            </div>
+          ) : loading ? (
             <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="h-80 animate-pulse rounded-2xl bg-slate-100" />

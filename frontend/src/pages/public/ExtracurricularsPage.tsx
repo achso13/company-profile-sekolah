@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Clock, MapPin, UserCheck } from 'lucide-react';
 import api from '../../services/api';
+import { ErrorNotice } from '../../components/public/ErrorNotice';
 import { PageHeader } from '../../components/public/PageHeader';
 import type { Extracurricular } from '../../types';
 
@@ -8,14 +9,21 @@ export const ExtracurricularsPage: React.FC = () => {
   const [items, setItems] = useState<Extracurricular[]>([]);
   const [category, setCategory] = useState('Semua');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  useEffect(() => {
+  const loadEkskul = useCallback(() => {
+    setLoading(true);
+    setError(false);
     api
       .get<Extracurricular[]>('/public/extracurriculars')
       .then((res) => setItems(res.data || []))
-      .catch(() => {})
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    loadEkskul();
+  }, [loadEkskul]);
 
   const categories = useMemo(() => {
     const s = new Set<string>();
@@ -56,7 +64,11 @@ export const ExtracurricularsPage: React.FC = () => {
             ))}
           </div>
 
-          {loading ? (
+          {error ? (
+            <div className="mt-10">
+              <ErrorNotice title="Daftar ekstrakurikuler gagal dimuat" onRetry={loadEkskul} />
+            </div>
+          ) : loading ? (
             <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="h-80 animate-pulse rounded-2xl bg-slate-100" />

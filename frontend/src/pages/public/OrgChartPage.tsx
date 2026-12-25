@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Search, UserRound, Users } from 'lucide-react';
 import api from '../../services/api';
+import { ErrorNotice } from '../../components/public/ErrorNotice';
 import { PageHeader } from '../../components/public/PageHeader';
 import type { OrgMember } from '../../types';
 
@@ -47,7 +48,7 @@ const OrgNodeCard: React.FC<{ node: OrgTreeNode; depth?: number }> = ({ node, de
         </div>
         <div
           className={`mt-3 text-[11px] font-bold uppercase tracking-wider ${
-            isRoot ? 'text-gold-300' : 'text-gold-600'
+            isRoot ? 'text-gold-300' : 'text-gold-700'
           }`}
         >
           {node.position}
@@ -87,16 +88,23 @@ const OrgNodeCard: React.FC<{ node: OrgTreeNode; depth?: number }> = ({ node, de
 export const OrgChartPage: React.FC = () => {
   const [members, setMembers] = useState<OrgMember[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [division, setDivision] = useState('Semua');
   const [search, setSearch] = useState('');
 
-  useEffect(() => {
+  const loadMembers = useCallback(() => {
+    setLoading(true);
+    setError(false);
     api
       .get<OrgMember[]>('/public/org-members')
       .then((res) => setMembers(res.data || []))
-      .catch(() => {})
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    loadMembers();
+  }, [loadMembers]);
 
   const leadership = useMemo(() => members.filter((m) => m.is_leadership), [members]);
   const orgTree = useMemo(() => buildOrgTree(leadership), [leadership]);
@@ -135,7 +143,7 @@ export const OrgChartPage: React.FC = () => {
       <section className="py-16 bg-ivory border-b border-slate-200/80">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="text-xs font-bold uppercase tracking-widest text-gold-600">
+            <span className="text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
               Bagan Hierarki Pimpinan
             </span>
             <h2 className="mt-2 font-serif text-3xl font-bold text-navy-900">
@@ -147,8 +155,10 @@ export const OrgChartPage: React.FC = () => {
           </div>
 
           <div className="mt-12 overflow-x-auto pb-6">
-            {loading ? (
-              <div className="py-16 text-center text-slate-500">Memuat bagan struktur organisasi...</div>
+            {error ? (
+              <ErrorNotice title="Data struktur organisasi gagal dimuat" onRetry={loadMembers} />
+            ) : loading ? (
+              <div className="py-16 text-center text-slate-600">Memuat bagan struktur organisasi...</div>
             ) : orgTree.length > 0 ? (
               <div className="inline-flex min-w-full justify-center gap-10 px-4">
                 {orgTree.map((root) => (
@@ -169,8 +179,8 @@ export const OrgChartPage: React.FC = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-gold-600">
-                <Users className="h-4 w-4" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
+                <Users className="h-4 w-4" aria-hidden="true" />
                 Direktori Sivitas
               </span>
               <h2 className="mt-2 font-serif text-3xl font-bold text-navy-900">
@@ -179,13 +189,17 @@ export const OrgChartPage: React.FC = () => {
             </div>
 
             <div className="relative w-full md:w-72">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <label htmlFor="org-search" className="sr-only">
+                Cari nama atau jabatan guru dan staf
+              </label>
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
               <input
+                id="org-search"
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari nama atau jabatan..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-navy-900 outline-none transition focus:border-navy-500 focus:bg-white"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-navy-900 transition focus:border-navy-700"
               />
             </div>
           </div>
@@ -197,10 +211,10 @@ export const OrgChartPage: React.FC = () => {
                 key={div}
                 type="button"
                 onClick={() => setDivision(div)}
-                className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
+                className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-semibold transition ${
                   division === div
                     ? 'bg-navy-800 text-white shadow-sm'
-                    : 'border border-slate-200 bg-white text-slate-600 hover:border-navy-300 hover:text-navy-900'
+                    : 'border border-slate-300 bg-white text-slate-700 hover:border-navy-400 hover:text-navy-900'
                 }`}
               >
                 {div}
@@ -235,9 +249,9 @@ export const OrgChartPage: React.FC = () => {
                   <h3 className="mt-1.5 font-serif text-base font-bold text-navy-900">
                     {member.name}
                   </h3>
-                  <div className="text-xs font-semibold text-gold-600">{member.position}</div>
+                  <div className="text-xs font-semibold text-gold-700">{member.position}</div>
                   {member.nip && (
-                    <div className="mt-1 text-[11px] text-slate-400">NIP. {member.nip}</div>
+                    <div className="mt-1 text-[11px] text-slate-600">NIP. {member.nip}</div>
                   )}
                   {member.bio && (
                     <p className="mt-2 text-xs leading-relaxed text-slate-600 line-clamp-2">
