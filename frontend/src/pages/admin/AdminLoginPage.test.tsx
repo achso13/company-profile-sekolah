@@ -49,6 +49,7 @@ describe('AdminLoginPage', () => {
       </MemoryRouter>
     );
 
+    expect(document.body.classList.contains('recaptcha-badge-visible')).toBe(false);
     expect(screen.getByRole('heading', { name: /Masuk ke Portal CMS/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Isi Super Admin/i }));
     await user.click(screen.getByRole('button', { name: /Masuk ke Dashboard CMS/i }));
@@ -67,12 +68,13 @@ describe('AdminLoginPage', () => {
     };
 
     const user = userEvent.setup();
-    render(
+    const { unmount } = render(
       <MemoryRouter>
         <AdminLoginPage recaptchaSiteKey="site-key-v3-login" />
       </MemoryRouter>
     );
 
+    expect(document.body.classList.contains('recaptcha-badge-visible')).toBe(true);
     expect(screen.getByText(/Dilindungi oleh Google reCAPTCHA v3/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Isi Super Admin/i }));
     await user.click(screen.getByRole('button', { name: /Masuk ke Dashboard CMS/i }));
@@ -85,5 +87,8 @@ describe('AdminLoginPage', () => {
         'v3-login-token-789'
       );
     });
+
+    unmount();
+    expect(document.body.classList.contains('recaptcha-badge-visible')).toBe(false);
   });
 });

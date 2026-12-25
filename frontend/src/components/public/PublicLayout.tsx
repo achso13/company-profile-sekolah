@@ -470,7 +470,7 @@ export const PublicLayout: React.FC = () => {
           target="_blank"
           rel="noreferrer"
           aria-label="Chat WhatsApp Sekolah"
-          className="fixed bottom-5 right-5 z-40 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-emerald-800 active:bg-emerald-900"
+          className="floating-wa-cta fixed bottom-5 right-5 z-40 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-soft transition-all hover:bg-emerald-800 active:bg-emerald-900"
         >
           <MessageCircle className="h-5 w-5" aria-hidden="true" />
           <span className="hidden sm:inline">Tanya Sekolah</span>

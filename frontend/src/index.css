@@ -47,12 +47,23 @@
   }
 }
 
-/* Hide floating Google reCAPTCHA v3 badge so it never overlaps the floating WhatsApp CTA.
-   Google ToS attribution is rendered inline via <RecaptchaNotice /> on protected forms.
-   Must use visibility: hidden (not display: none) so v3 scoring remains active. */
+/* Show floating Google reCAPTCHA v3 badge only on pages with a reCAPTCHA-protected form
+   (/kontak and /admin/login). On all other pages keep it hidden with visibility: hidden
+   (not display: none) so v3 scoring stays active when returning to a protected form. */
 .grecaptcha-badge {
   visibility: hidden !important;
   pointer-events: none !important;
+}
+
+body.recaptcha-badge-visible .grecaptcha-badge {
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+/* Lift floating WhatsApp CTA above the visible reCAPTCHA badge (bottom 14px + height 60px = 74px)
+   so the two floating controls never overlap on /kontak across desktop and mobile. */
+body.recaptcha-badge-visible .floating-wa-cta {
+  bottom: 5.75rem;
 }
 
 /* Respect user reduced-motion preference (R-39) */
