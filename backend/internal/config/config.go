@@ -22,6 +22,9 @@ type Config struct {
 	EnableSeed             bool
 	RecaptchaSecretKey     string
 	RecaptchaMinScore      float64
+	TelegramBotToken       string
+	TelegramChatID         string
+	HealthNotifyKey        string
 }
 
 func Load() *Config {
@@ -62,6 +65,9 @@ func Load() *Config {
 		EnableSeed:             enableSeed,
 		RecaptchaSecretKey:     strings.TrimSpace(os.Getenv("RECAPTCHA_SECRET_KEY")),
 		RecaptchaMinScore:      recaptchaMinScore,
+		TelegramBotToken:       strings.TrimSpace(os.Getenv("TELEGRAM_BOT_TOKEN")),
+		TelegramChatID:         strings.TrimSpace(os.Getenv("TELEGRAM_CHAT_ID")),
+		HealthNotifyKey:        strings.TrimSpace(os.Getenv("HEALTH_NOTIFY_KEY")),
 	}
 }
 

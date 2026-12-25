@@ -28,10 +28,11 @@ func main() {
 
 	storage := services.NewStorageService(cfg)
 	recaptcha := services.NewRecaptchaVerifier(cfg.RecaptchaSecretKey, cfg.RecaptchaMinScore)
+	telegramNotifier := services.NewTelegramNotifier(cfg.TelegramBotToken, cfg.TelegramChatID)
 	authHandler := handlers.NewAuthHandler(db, cfg, recaptcha)
 	publicHandler := handlers.NewPublicHandler(db, recaptcha)
 	adminHandler := handlers.NewAdminHandler(db, storage)
-	healthHandler := handlers.NewHealthHandler(db)
+	healthHandler := handlers.NewHealthHandler(db, telegramNotifier, cfg.HealthNotifyKey)
 
 	r := gin.Default()
 	r.MaxMultipartMemory = 10 << 20 // 10MB
