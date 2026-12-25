@@ -54,8 +54,8 @@ func setupTestRouter(t *testing.T) (*gin.Engine, *gorm.DB) {
 		PublicBaseURL:  "http://localhost:8080",
 	}
 	storage := services.NewStorageService(cfg)
-	authHandler := handlers.NewAuthHandler(db, cfg)
-	publicHandler := handlers.NewPublicHandler(db)
+	authHandler := handlers.NewAuthHandler(db, cfg, nil)
+	publicHandler := handlers.NewPublicHandler(db, nil)
 	adminHandler := handlers.NewAdminHandler(db, storage)
 
 	r := gin.New()
@@ -184,6 +184,104 @@ func TestPublicEndpoints(t *testing.T) {
 		}, "")
 		if good.Code != http.StatusCreated {
 			t.Fatalf("expected 201, got %d: %s", good.Code, good.Body.String())
+		}
+	})
+
+	t.Run("POST /api/public/contact enforces reCAPTCHA v3 when verifier is enabled", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			_ = req.ParseForm()
+			w.Header().Set("Content-Type", "application/json")
+			switch req.FormValue("response") {
+			case "good-contact-captcha":
+				_, _ = w.Write([]byte(`{"success": true, "score": 0.9, "action": "contact"}`))
+			case "low-score-captcha":
+				_, _ = w.Write([]byte(`{"success": true, "score": 0.1, "action": "contact"}`))
+			default:
+				_, _ = w.Write([]byte(`{"success": false}`))
+			}
+		}))
+		defer srv.Close()
+
+		_, db := setupTestRouter(t)
+		verifier := services.NewRecaptchaVerifier("secret-key", 0.5)
+		verifier.SetVerifyURL(srv.URL)
+		pub := handlers.NewPublicHandler(db, verifier)
+
+		router := gin.New()
+		router.POST("/api/public/contact", pub.SubmitContact)
+
+		basePayload := map[string]string{
+			"name":    "Dewi Anggraini",
+			"email":   "dewi@example.com",
+			"phone":   "081234567890",
+			"subject": "Pertanyaan Pendaftaran",
+			"message": "Halo panitia, apakah ada jadwal kunjungan kampus minggu ini?",
+		}
+
+		// Missing token -> 400
+		wMissing := performJSON(router, http.MethodPost, "/api/public/contact", basePayload, "")
+		if wMissing.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 when recaptcha_token missing, got %d", wMissing.Code)
+		}
+
+		// Low score -> 400
+		basePayload["recaptcha_token"] = "low-score-captcha"
+		wLow := performJSON(router, http.MethodPost, "/api/public/contact", basePayload, "")
+		if wLow.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 when recaptcha score is too low, got %d", wLow.Code)
+		}
+
+		// Valid v3 token -> 201
+		basePayload["recaptcha_token"] = "good-contact-captcha"
+		wValid := performJSON(router, http.MethodPost, "/api/public/contact", basePayload, "")
+		if wValid.Code != http.StatusCreated {
+			t.Fatalf("expected 201 when recaptcha_token valid, got %d: %s", wValid.Code, wValid.Body.String())
+		}
+	})
+
+	t.Run("POST /api/auth/login enforces reCAPTCHA v3 when verifier is enabled", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			_ = req.ParseForm()
+			w.Header().Set("Content-Type", "application/json")
+			if req.FormValue("response") == "good-login-captcha" {
+				_, _ = w.Write([]byte(`{"success": true, "score": 0.9, "action": "login"}`))
+			} else {
+				_, _ = w.Write([]byte(`{"success": true, "score": 0.2, "action": "login"}`))
+			}
+		}))
+		defer srv.Close()
+
+		_, db := setupTestRouter(t)
+		cfg := &config.Config{JWTSecret: "unit-test-jwt-secret-key-min-32-chars", JWTExpireHours: 24}
+		verifier := services.NewRecaptchaVerifier("secret-key", 0.5)
+		verifier.SetVerifyURL(srv.URL)
+		authH := handlers.NewAuthHandler(db, cfg, verifier)
+
+		router := gin.New()
+		router.POST("/api/auth/login", authH.Login)
+
+		// Missing token -> 400
+		wMissing := performJSON(router, http.MethodPost, "/api/auth/login", map[string]string{
+			"email": "admin@smanusantara.sch.id", "password": "admin123",
+		}, "")
+		if wMissing.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 when login recaptcha_token missing, got %d", wMissing.Code)
+		}
+
+		// Low score token -> 400
+		wLow := performJSON(router, http.MethodPost, "/api/auth/login", map[string]string{
+			"email": "admin@smanusantara.sch.id", "password": "admin123", "recaptcha_token": "bot-token",
+		}, "")
+		if wLow.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 when login recaptcha score low, got %d", wLow.Code)
+		}
+
+		// Valid v3 token -> 200
+		wOk := performJSON(router, http.MethodPost, "/api/auth/login", map[string]string{
+			"email": "admin@smanusantara.sch.id", "password": "admin123", "recaptcha_token": "good-login-captcha",
+		}, "")
+		if wOk.Code != http.StatusOK {
+			t.Fatalf("expected 200 when login recaptcha_token valid, got %d: %s", wOk.Code, wOk.Body.String())
 		}
 	})
 }

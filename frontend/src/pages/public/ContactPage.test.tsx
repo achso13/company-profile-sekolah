@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import api from '../../services/api';
 import { ContactPage } from './ContactPage';
 
@@ -16,7 +16,11 @@ describe('ContactPage', () => {
     vi.mocked(api.post).mockReset();
   });
 
-  it('submits contact form and displays confirmation message', async () => {
+  afterEach(() => {
+    delete window.grecaptcha;
+  });
+
+  it('submits contact form cleanly when reCAPTCHA v3 is not configured (local dev mode)', async () => {
     vi.mocked(api.post).mockResolvedValue({
       data: { message: 'Terima kasih! Pesan Anda telah kami terima.' },
     });
@@ -24,7 +28,7 @@ describe('ContactPage', () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter>
-        <ContactPage />
+        <ContactPage recaptchaSiteKey="" />
       </MemoryRouter>
     );
 
@@ -49,6 +53,51 @@ describe('ContactPage', () => {
       phone: '081234567890',
       subject: 'Jadwal Open House',
       message: 'Halo, kapan jadwal open house untuk calon siswa baru?',
+    });
+  });
+
+  it('executes Google reCAPTCHA v3 invisibly with action contact when site key is configured', async () => {
+    vi.mocked(api.post).mockResolvedValue({
+      data: { message: 'Pesan terkirim dengan verifikasi reCAPTCHA v3.' },
+    });
+
+    const executeMock = vi.fn().mockResolvedValue('v3-contact-token-xyz');
+    window.grecaptcha = {
+      ready: (cb) => cb(),
+      execute: executeMock,
+    };
+
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <ContactPage recaptchaSiteKey="site-key-v3-123" />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(/Dilindungi oleh Google reCAPTCHA v3/i)).toBeInTheDocument();
+
+    await user.type(screen.getByPlaceholderText('Nama Anda'), 'Budi Santoso');
+    await user.type(screen.getByPlaceholderText('nama@email.com'), 'budi@example.com');
+    await user.type(screen.getByPlaceholderText(/Informasi PPDB/i), 'Info Beasiswa');
+    await user.type(
+      screen.getByPlaceholderText(/Tuliskan pertanyaan/i),
+      'Apakah beasiswa prestasi tersedia untuk pendaftar luar kota?'
+    );
+
+    await user.click(screen.getByRole('button', { name: /Kirim Pesan/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Pesan terkirim dengan verifikasi reCAPTCHA v3/i)).toBeInTheDocument();
+    });
+
+    expect(executeMock).toHaveBeenCalledWith('site-key-v3-123', { action: 'contact' });
+    expect(api.post).toHaveBeenCalledWith('/public/contact', {
+      name: 'Budi Santoso',
+      email: 'budi@example.com',
+      phone: '',
+      subject: 'Info Beasiswa',
+      message: 'Apakah beasiswa prestasi tersedia untuk pendaftar luar kota?',
+      recaptcha_token: 'v3-contact-token-xyz',
     });
   });
 });

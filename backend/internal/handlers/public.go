@@ -9,14 +9,16 @@ import (
 	"gorm.io/gorm"
 
 	"school-company-profile/backend/internal/models"
+	"school-company-profile/backend/internal/services"
 )
 
 type PublicHandler struct {
-	db *gorm.DB
+	db        *gorm.DB
+	recaptcha *services.RecaptchaVerifier
 }
 
-func NewPublicHandler(db *gorm.DB) *PublicHandler {
-	return &PublicHandler{db: db}
+func NewPublicHandler(db *gorm.DB, recaptcha *services.RecaptchaVerifier) *PublicHandler {
+	return &PublicHandler{db: db, recaptcha: recaptcha}
 }
 
 func (h *PublicHandler) GetHome(c *gin.Context) {
@@ -204,11 +206,12 @@ func (h *PublicHandler) GetPPDB(c *gin.Context) {
 }
 
 type contactRequest struct {
-	Name    string `json:"name" binding:"required,min=2,max=140"`
-	Email   string `json:"email" binding:"required,email"`
-	Phone   string `json:"phone" binding:"max=40"`
-	Subject string `json:"subject" binding:"required,min=3,max=200"`
-	Message string `json:"message" binding:"required,min=10"`
+	Name           string `json:"name" binding:"required,min=2,max=140"`
+	Email          string `json:"email" binding:"required,email"`
+	Phone          string `json:"phone" binding:"max=40"`
+	Subject        string `json:"subject" binding:"required,min=3,max=200"`
+	Message        string `json:"message" binding:"required,min=10"`
+	RecaptchaToken string `json:"recaptcha_token"`
 }
 
 func (h *PublicHandler) SubmitContact(c *gin.Context) {
@@ -216,6 +219,13 @@ func (h *PublicHandler) SubmitContact(c *gin.Context) {
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Mohon lengkapi nama, email valid, subjek, dan isi pesan (minimal 10 karakter)"})
 		return
+	}
+
+	if h.recaptcha != nil && h.recaptcha.IsEnabled() {
+		if err := h.recaptcha.Verify(req.RecaptchaToken, c.ClientIP(), "contact"); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
 	}
 
 	msg := models.ContactMessage{

@@ -11,20 +11,23 @@ import (
 	"school-company-profile/backend/internal/config"
 	"school-company-profile/backend/internal/middleware"
 	"school-company-profile/backend/internal/models"
+	"school-company-profile/backend/internal/services"
 )
 
 type AuthHandler struct {
-	db  *gorm.DB
-	cfg *config.Config
+	db        *gorm.DB
+	cfg       *config.Config
+	recaptcha *services.RecaptchaVerifier
 }
 
-func NewAuthHandler(db *gorm.DB, cfg *config.Config) *AuthHandler {
-	return &AuthHandler{db: db, cfg: cfg}
+func NewAuthHandler(db *gorm.DB, cfg *config.Config, recaptcha *services.RecaptchaVerifier) *AuthHandler {
+	return &AuthHandler{db: db, cfg: cfg, recaptcha: recaptcha}
 }
 
 type loginRequest struct {
-	Email    string `json:"email" binding:"required,email"`
-	Password string `json:"password" binding:"required"`
+	Email          string `json:"email" binding:"required,email"`
+	Password       string `json:"password" binding:"required"`
+	RecaptchaToken string `json:"recaptcha_token"`
 }
 
 func (h *AuthHandler) Login(c *gin.Context) {
@@ -32,6 +35,13 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Email dan password wajib diisi dengan format valid"})
 		return
+	}
+
+	if h.recaptcha != nil && h.recaptcha.IsEnabled() {
+		if err := h.recaptcha.Verify(req.RecaptchaToken, c.ClientIP(), "login"); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
 	}
 
 	email := strings.ToLower(strings.TrimSpace(req.Email))

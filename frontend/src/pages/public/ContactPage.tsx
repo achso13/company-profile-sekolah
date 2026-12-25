@@ -1,11 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
 import api from '../../services/api';
 import { PageHeader } from '../../components/public/PageHeader';
+import { RecaptchaNotice } from '../../components/public/RecaptchaNotice';
 import { useSettings } from '../../context/SettingsContext';
 import { buildWhatsappURL } from '../../utils/format';
+import { executeRecaptchaV3, preloadRecaptchaV3 } from '../../utils/recaptcha';
 
-export const ContactPage: React.FC = () => {
+interface ContactPageProps {
+  recaptchaSiteKey?: string;
+}
+
+export const ContactPage: React.FC<ContactPageProps> = ({
+  recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '',
+}) => {
   const { settings } = useSettings();
   const [form, setForm] = useState({
     name: '',
@@ -18,18 +26,39 @@ export const ContactPage: React.FC = () => {
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
+  const recaptchaEnabled = recaptchaSiteKey.trim().length > 0;
+
+  useEffect(() => {
+    if (recaptchaEnabled) {
+      preloadRecaptchaV3(recaptchaSiteKey);
+    }
+  }, [recaptchaEnabled, recaptchaSiteKey]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
     setSuccessMsg('');
     setErrorMsg('');
+    setSubmitting(true);
+
     try {
-      const { data } = await api.post<{ message: string }>('/public/contact', form);
+      let recaptchaToken = '';
+      if (recaptchaEnabled) {
+        recaptchaToken = await executeRecaptchaV3(recaptchaSiteKey, 'contact');
+      }
+      const payload = recaptchaEnabled
+        ? { ...form, recaptcha_token: recaptchaToken }
+        : form;
+      const { data } = await api.post<{ message: string }>('/public/contact', payload);
       setSuccessMsg(data.message || 'Pesan Anda berhasil dikirim!');
       setForm({ name: '', email: '', phone: '', subject: '', message: '' });
     } catch (err: unknown) {
       const apiErr = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      setErrorMsg(apiErr || 'Gagal mengirim pesan. Pastikan semua kolom diisi dengan benar.');
+      const fallbackErr = err instanceof Error ? err.message : '';
+      setErrorMsg(
+        apiErr ||
+          fallbackErr ||
+          'Gagal mengirim pesan. Pastikan semua kolom diisi dengan benar.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -135,7 +164,7 @@ export const ContactPage: React.FC = () => {
                 )}
 
                 {errorMsg && (
-                  <div className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+                  <div role="alert" className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
                     {errorMsg}
                   </div>
                 )}
@@ -217,14 +246,17 @@ export const ContactPage: React.FC = () => {
                     />
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-navy-900 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-navy-800 disabled:opacity-60"
-                  >
-                    <Send className="h-4 w-4" />
-                    {submitting ? 'Mengirim Pesan...' : 'Kirim Pesan'}
-                  </button>
+                  <div>
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-navy-900 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-navy-800 disabled:opacity-60"
+                    >
+                      <Send className="h-4 w-4" />
+                      {submitting ? 'Mengirim Pesan...' : 'Kirim Pesan'}
+                    </button>
+                    <RecaptchaNotice visible={recaptchaEnabled} />
+                  </div>
                 </form>
               </div>
             </div>
