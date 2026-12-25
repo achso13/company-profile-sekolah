@@ -47,6 +47,14 @@
   }
 }
 
+/* Hide floating Google reCAPTCHA v3 badge so it never overlaps the floating WhatsApp CTA.
+   Google ToS attribution is rendered inline via <RecaptchaNotice /> on protected forms.
+   Must use visibility: hidden (not display: none) so v3 scoring remains active. */
+.grecaptcha-badge {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 /* Respect user reduced-motion preference (R-39) */
 @media (prefers-reduced-motion: reduce) {
   html {
