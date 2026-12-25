@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Alert,
   Button,
   Card,
   Drawer,
@@ -12,10 +13,17 @@ import {
   Switch,
   Table,
   Tag,
+  Tooltip,
   Typography,
   message,
 } from 'antd';
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+  SearchOutlined,
+} from '@ant-design/icons';
 import api from '../../services/api';
 import { ImageUploadInput } from '../../components/admin/ImageUploadInput';
 import { RichTextEditor } from '../../components/admin/RichTextEditor';
@@ -27,24 +35,43 @@ const NEWS_CATEGORIES = ['Berita Sekolah', 'Prestasi', 'Akademik', 'PPDB', 'Kegi
 export const NewsManagerPage: React.FC = () => {
   const [items, setItems] = useState<NewsPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<NewsPost | null>(null);
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
+    setError('');
     try {
       const { data } = await api.get<NewsPost[]>('/admin/news');
       setItems(data || []);
+    } catch {
+      setError('Gagal memuat daftar berita. Periksa koneksi server lalu coba muat ulang.');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
+
+  const filteredItems = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return items.filter((item) => {
+      const matchStatus = statusFilter === 'all' || item.status === statusFilter;
+      const matchSearch =
+        !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.slug.toLowerCase().includes(q);
+      return matchStatus && matchSearch;
+    });
+  }, [items, search, statusFilter]);
 
   const openCreate = () => {
     setEditing(null);
@@ -98,18 +125,65 @@ export const NewsManagerPage: React.FC = () => {
 
   return (
     <Card
-      title={<Typography.Title level={4} style={{ margin: 0 }}>Kelola Berita Sekolah</Typography.Title>}
+      title={
+        <Typography.Title level={4} style={{ margin: 0, fontFamily: '"Montserrat", sans-serif' }}>
+          Kelola Berita Sekolah
+        </Typography.Title>
+      }
       extra={
-        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate} style={{ minHeight: 40 }}>
           Tulis Berita Baru
         </Button>
       }
     >
+      {error && (
+        <Alert
+          type="error"
+          showIcon
+          message={error}
+          className="mb-4"
+          action={
+            <Button size="small" icon={<ReloadOutlined />} onClick={fetchData}>
+              Muat Ulang
+            </Button>
+          }
+        />
+      )}
+
+      {/* Working Search & Status Filter */}
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Input
+          allowClear
+          prefix={<SearchOutlined className="text-slate-500" />}
+          placeholder="Cari judul, kategori, atau slug berita..."
+          aria-label="Cari berita"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="sm:max-w-sm"
+        />
+        <Select
+          aria-label="Filter status publikasi"
+          value={statusFilter}
+          onChange={setStatusFilter}
+          style={{ minWidth: 180 }}
+          options={[
+            { value: 'all', label: `Semua Status (${items.length})` },
+            { value: 'published', label: 'Published (Tayang)' },
+            { value: 'draft', label: 'Draft' },
+          ]}
+        />
+      </div>
+
       <Table
         rowKey="id"
         loading={loading}
-        dataSource={items}
-        scroll={{ x: 800 }}
+        dataSource={filteredItems}
+        scroll={{ x: 760 }}
+        locale={{
+          emptyText: search || statusFilter !== 'all'
+            ? 'Tidak ada berita yang cocok dengan filter pencarian.'
+            : 'Belum ada berita. Klik "Tulis Berita Baru" untuk mulai menerbitkan.',
+        }}
         columns={[
           {
             title: 'Cover',
@@ -119,7 +193,7 @@ export const NewsManagerPage: React.FC = () => {
               url ? (
                 <Image src={url} width={64} height={44} className="rounded object-cover" />
               ) : (
-                <span className="text-xs text-slate-400">-</span>
+                <span className="text-xs text-slate-600">-</span>
               ),
           },
           {
@@ -127,10 +201,10 @@ export const NewsManagerPage: React.FC = () => {
             render: (_, r) => (
               <div>
                 <div className="font-semibold text-navy-900">{r.title}</div>
-                <Space size={6} className="mt-1">
+                <Space size={6} wrap className="mt-1">
                   <Tag color="blue">{r.category}</Tag>
                   {r.is_featured && <Tag color="gold">Unggulan</Tag>}
-                  <span className="text-xs text-slate-400">/{r.slug}</span>
+                  <span className="text-xs text-slate-600">/{r.slug}</span>
                 </Space>
               </div>
             ),
@@ -149,7 +223,7 @@ export const NewsManagerPage: React.FC = () => {
             title: 'Tanggal & Views',
             width: 160,
             render: (_, r) => (
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-600">
                 <div>{formatDateID(r.published_at || r.created_at)}</div>
                 <div>{r.views} kali dibaca</div>
               </div>
@@ -157,12 +231,26 @@ export const NewsManagerPage: React.FC = () => {
           },
           {
             title: 'Aksi',
-            width: 120,
+            width: 110,
             render: (_, r) => (
               <Space>
-                <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(r)} />
+                <Tooltip title="Edit berita">
+                  <Button
+                    size="small"
+                    icon={<EditOutlined />}
+                    aria-label={`Edit berita ${r.title}`}
+                    onClick={() => openEdit(r)}
+                  />
+                </Tooltip>
                 <Popconfirm title="Hapus berita ini?" onConfirm={() => handleDelete(r.id)}>
-                  <Button size="small" danger icon={<DeleteOutlined />} />
+                  <Tooltip title="Hapus berita">
+                    <Button
+                      size="small"
+                      danger
+                      icon={<DeleteOutlined />}
+                      aria-label={`Hapus berita ${r.title}`}
+                    />
+                  </Tooltip>
                 </Popconfirm>
               </Space>
             ),

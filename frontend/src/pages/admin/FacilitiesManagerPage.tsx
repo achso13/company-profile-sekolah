@@ -91,7 +91,7 @@ export const FacilitiesManagerPage: React.FC = () => {
 
   return (
     <Card
-      title={<Typography.Title level={4} style={{ margin: 0 }}>Fasilitas & Program Akademik</Typography.Title>}
+      title={<Typography.Title level={4} style={{ margin: 0, fontFamily: '"Montserrat", sans-serif' }}>Fasilitas & Program Akademik</Typography.Title>}
       extra={
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
           Tambah Fasilitas / Program
@@ -141,9 +141,9 @@ export const FacilitiesManagerPage: React.FC = () => {
             width: 110,
             render: (_, r) => (
               <Space>
-                <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(r)} />
+                <Button size="small" icon={<EditOutlined />} aria-label={`Edit ${r.name}`} onClick={() => openEdit(r)} />
                 <Popconfirm title="Hapus item ini?" onConfirm={() => handleDelete(r.id)}>
-                  <Button size="small" danger icon={<DeleteOutlined />} />
+                  <Button size="small" danger icon={<DeleteOutlined />} aria-label={`Hapus ${r.name}`} />
                 </Popconfirm>
               </Space>
             ),

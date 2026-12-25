@@ -82,7 +82,7 @@ export const SlidersManagerPage: React.FC = () => {
 
   return (
     <Card
-      title={<Typography.Title level={4} style={{ margin: 0 }}>Hero Slider Beranda</Typography.Title>}
+      title={<Typography.Title level={4} style={{ margin: 0, fontFamily: '"Montserrat", sans-serif' }}>Hero Slider Beranda</Typography.Title>}
       extra={
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
           Tambah Slide
@@ -123,9 +123,9 @@ export const SlidersManagerPage: React.FC = () => {
             width: 110,
             render: (_, r) => (
               <Space>
-                <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(r)} />
+                <Button size="small" icon={<EditOutlined />} aria-label={`Edit slide ${r.title}`} onClick={() => openEdit(r)} />
                 <Popconfirm title="Hapus slide ini?" onConfirm={() => handleDelete(r.id)}>
-                  <Button size="small" danger icon={<DeleteOutlined />} />
+                  <Button size="small" danger icon={<DeleteOutlined />} aria-label={`Hapus slide ${r.title}`} />
                 </Popconfirm>
               </Space>
             ),

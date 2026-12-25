@@ -85,7 +85,7 @@ export const ExtracurricularsManagerPage: React.FC = () => {
 
   return (
     <Card
-      title={<Typography.Title level={4} style={{ margin: 0 }}>Ekstrakurikuler Sekolah</Typography.Title>}
+      title={<Typography.Title level={4} style={{ margin: 0, fontFamily: '"Montserrat", sans-serif' }}>Ekstrakurikuler Sekolah</Typography.Title>}
       extra={
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
           Tambah Ekstrakurikuler
@@ -127,9 +127,9 @@ export const ExtracurricularsManagerPage: React.FC = () => {
             width: 110,
             render: (_, r) => (
               <Space>
-                <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(r)} />
+                <Button size="small" icon={<EditOutlined />} aria-label={`Edit ekstrakurikuler ${r.name}`} onClick={() => openEdit(r)} />
                 <Popconfirm title="Hapus ekstrakurikuler ini?" onConfirm={() => handleDelete(r.id)}>
-                  <Button size="small" danger icon={<DeleteOutlined />} />
+                  <Button size="small" danger icon={<DeleteOutlined />} aria-label={`Hapus ekstrakurikuler ${r.name}`} />
                 </Popconfirm>
               </Space>
             ),

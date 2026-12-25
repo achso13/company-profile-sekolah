@@ -120,7 +120,7 @@ export const GalleryPage: React.FC = () => {
                     <span className="text-[11px] font-bold uppercase tracking-wider text-gold-300">
                       {item.category}
                     </span>
-                    <h3 className="mt-0.5 font-serif text-base font-bold leading-snug line-clamp-2">
+                    <h3 className="mt-0.5 font-display text-base font-bold leading-snug line-clamp-2">
                       {item.title}
                     </h3>
                     {item.event_date && (
@@ -200,7 +200,7 @@ export const GalleryPage: React.FC = () => {
                   <span className="text-xs text-navy-200">{formatDateID(activeItem.event_date)}</span>
                 )}
               </div>
-              <h3 className="mt-1 font-serif text-xl font-bold">{activeItem.title}</h3>
+              <h3 className="mt-1 font-display text-xl font-bold">{activeItem.title}</h3>
               {activeItem.description && (
                 <p className="mt-1.5 text-sm text-navy-100/90">{activeItem.description}</p>
               )}

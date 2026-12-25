@@ -99,7 +99,7 @@ export const UsersManagerPage: React.FC = () => {
 
   return (
     <Card
-      title={<Typography.Title level={4} style={{ margin: 0 }}>Manajemen Pengguna CMS</Typography.Title>}
+      title={<Typography.Title level={4} style={{ margin: 0, fontFamily: '"Montserrat", sans-serif' }}>Manajemen Pengguna CMS</Typography.Title>}
       extra={
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
           Tambah Akun CMS
@@ -147,10 +147,10 @@ export const UsersManagerPage: React.FC = () => {
             width: 110,
             render: (_, r) => (
               <Space>
-                <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(r)} />
+                <Button size="small" icon={<EditOutlined />} aria-label={`Edit akun ${r.name}`} onClick={() => openEdit(r)} />
                 {r.id !== currentUser?.id && (
                   <Popconfirm title="Hapus akun pengguna ini?" onConfirm={() => handleDelete(r.id)}>
-                    <Button size="small" danger icon={<DeleteOutlined />} />
+                    <Button size="small" danger icon={<DeleteOutlined />} aria-label={`Hapus akun ${r.name}`} />
                   </Popconfirm>
                 )}
               </Space>

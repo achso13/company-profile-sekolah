@@ -32,7 +32,7 @@ export const PPDBManagerPage: React.FC = () => {
   return (
     <Card
       loading={loading}
-      title={<Typography.Title level={4} style={{ margin: 0 }}>Pengaturan Informasi PPDB</Typography.Title>}
+      title={<Typography.Title level={4} style={{ margin: 0, fontFamily: '"Montserrat", sans-serif' }}>Pengaturan Informasi PPDB</Typography.Title>}
       extra={
         <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={() => form.submit()}>
           Simpan Perubahan
@@ -139,12 +139,17 @@ export const PPDBManagerPage: React.FC = () => {
           {(fields, { add, remove }) => (
             <div className="space-y-2">
               {fields.map(({ key, name, ...rest }) => (
-                <Space key={key} className="flex w-full" align="baseline">
-                  <Form.Item {...rest} name={name} className="mb-2 flex-1" style={{ minWidth: 420 }}>
+                <div key={key} className="flex items-start gap-2">
+                  <Form.Item {...rest} name={name} className="mb-2 flex-1">
                     <Input placeholder="Tuliskan satu poin persyaratan..." />
                   </Form.Item>
-                  <Button danger icon={<MinusCircleOutlined />} onClick={() => remove(name)} />
-                </Space>
+                  <Button
+                    danger
+                    aria-label="Hapus persyaratan"
+                    icon={<MinusCircleOutlined />}
+                    onClick={() => remove(name)}
+                  />
+                </div>
               ))}
               <Button type="dashed" onClick={() => add('')} icon={<PlusOutlined />}>
                 Tambah Persyaratan

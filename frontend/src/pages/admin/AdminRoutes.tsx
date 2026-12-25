@@ -23,8 +23,9 @@ const RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <Spin size="large" tip="Memuat sesi CMS..." />
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-50">
+        <Spin size="large" />
+        <span className="text-sm font-medium text-slate-600">Memuat sesi CMS...</span>
       </div>
     );
   }
@@ -56,8 +57,12 @@ const AdminRoutes: React.FC = () => {
         components: {
           Menu: {
             darkItemBg: '#0A1C34',
-            darkItemSelectedBg: '#C88622',
-            darkItemHoverBg: 'rgba(255,255,255,0.08)',
+            darkItemColor: '#D5E2F1',
+            darkItemHoverColor: '#FFFFFF',
+            darkItemHoverBg: 'rgba(255,255,255,0.10)',
+            darkItemSelectedBg: '#DF9F37',
+            darkItemSelectedColor: '#0A1C34',
+            darkGroupTitleColor: '#E9B963',
           },
         },
       }}

@@ -68,12 +68,12 @@ export const AdminLoginPage: React.FC = () => {
                 className="h-12 w-12 rounded-lg bg-white p-1 object-contain"
               />
             ) : (
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-gold-400/50 bg-navy-900 font-serif text-xl font-bold text-gold-300">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-gold-400/50 bg-navy-900 font-display text-xl font-bold text-gold-300">
                 {(settings.short_name || 'S').charAt(0).toUpperCase()}
               </div>
             )}
             <div>
-              <div className="font-serif text-xl font-bold text-white">
+              <div className="font-display text-xl font-bold text-white">
                 {settings.school_name}
               </div>
               <div className="text-xs font-medium text-gold-300">
@@ -87,7 +87,7 @@ export const AdminLoginPage: React.FC = () => {
               <span className="h-px w-8 bg-gold-400" aria-hidden="true" />
               <span>Sistem Pengelolaan Konten</span>
             </div>
-            <h1 className="mt-3 font-serif text-3xl font-bold leading-snug text-white">
+            <h1 className="mt-3 font-display text-3xl font-bold leading-snug text-white">
               Kendali Terpadu untuk Portal Resmi Sekolah
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-navy-200">
@@ -130,7 +130,7 @@ export const AdminLoginPage: React.FC = () => {
                 marginTop: 6,
                 marginBottom: 6,
                 color: '#0F294A',
-                fontFamily: '"Playfair Display", Georgia, serif',
+                fontFamily: '"Montserrat", "Plus Jakarta Sans", system-ui, sans-serif',
               }}
             >
               Masuk ke Portal CMS

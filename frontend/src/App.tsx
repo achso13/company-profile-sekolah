@@ -22,7 +22,7 @@ const AdminRoutes = lazy(() => import('./pages/admin/AdminRoutes'));
 const NotFoundPage: React.FC = () => (
   <div className="mx-auto max-w-2xl px-4 py-28 text-center">
     <span className="text-xs font-bold uppercase tracking-widest text-gold-600">Error 404</span>
-    <h1 className="mt-2 font-serif text-4xl font-bold text-navy-900">Halaman Tidak Ditemukan</h1>
+    <h1 className="mt-2 font-display text-4xl font-bold text-navy-900">Halaman Tidak Ditemukan</h1>
     <p className="mt-3 text-slate-600">
       Halaman yang Anda tuju tidak tersedia atau telah dipindahkan.
     </p>

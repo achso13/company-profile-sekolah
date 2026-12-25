@@ -107,7 +107,7 @@ export const AnnouncementsPage: React.FC = () => {
                     )}
                   </div>
 
-                  <h3 className="mt-3 font-serif text-xl font-bold text-navy-900 sm:text-2xl">
+                  <h3 className="mt-3 font-display text-xl font-bold text-navy-900 sm:text-2xl">
                     {item.title}
                   </h3>
                   {item.summary && (

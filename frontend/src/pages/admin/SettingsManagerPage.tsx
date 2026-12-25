@@ -35,7 +35,7 @@ export const SettingsManagerPage: React.FC = () => {
   return (
     <Card
       loading={loading}
-      title={<Typography.Title level={4} style={{ margin: 0 }}>Pengaturan Identitas & Profil Sekolah</Typography.Title>}
+      title={<Typography.Title level={4} style={{ margin: 0, fontFamily: '"Montserrat", sans-serif' }}>Pengaturan Identitas & Profil Sekolah</Typography.Title>}
       extra={
         <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={() => form.submit()}>
           Simpan Semua Pengaturan
@@ -120,12 +120,17 @@ export const SettingsManagerPage: React.FC = () => {
                     {(fields, { add, remove }) => (
                       <div className="space-y-2">
                         {fields.map(({ key, name, ...rest }) => (
-                          <Space key={key} className="flex w-full" align="baseline">
-                            <Form.Item {...rest} name={name} className="mb-1 flex-1" style={{ minWidth: 420 }}>
+                          <div key={key} className="flex items-start gap-2">
+                            <Form.Item {...rest} name={name} className="mb-1 flex-1">
                               <Input />
                             </Form.Item>
-                            <Button danger icon={<MinusCircleOutlined />} onClick={() => remove(name)} />
-                          </Space>
+                            <Button
+                              danger
+                              aria-label="Hapus poin misi"
+                              icon={<MinusCircleOutlined />}
+                              onClick={() => remove(name)}
+                            />
+                          </div>
                         ))}
                         <Button type="dashed" onClick={() => add('')} icon={<PlusOutlined />}>
                           Tambah Poin Misi
@@ -141,12 +146,17 @@ export const SettingsManagerPage: React.FC = () => {
                     {(fields, { add, remove }) => (
                       <div className="space-y-2">
                         {fields.map(({ key, name, ...rest }) => (
-                          <Space key={key} className="flex w-full" align="baseline">
-                            <Form.Item {...rest} name={name} className="mb-1 flex-1" style={{ minWidth: 320 }}>
+                          <div key={key} className="flex items-start gap-2">
+                            <Form.Item {...rest} name={name} className="mb-1 flex-1">
                               <Input />
                             </Form.Item>
-                            <Button danger icon={<MinusCircleOutlined />} onClick={() => remove(name)} />
-                          </Space>
+                            <Button
+                              danger
+                              aria-label="Hapus nilai inti"
+                              icon={<MinusCircleOutlined />}
+                              onClick={() => remove(name)}
+                            />
+                          </div>
                         ))}
                         <Button type="dashed" onClick={() => add('')} icon={<PlusOutlined />}>
                           Tambah Nilai Inti

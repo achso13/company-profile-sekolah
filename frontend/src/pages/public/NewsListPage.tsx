@@ -151,7 +151,7 @@ export const NewsListPage: React.FC = () => {
                         {post.views}
                       </span>
                     </div>
-                    <h3 className="mt-3 font-serif text-xl font-bold leading-snug text-navy-900 group-hover:text-gold-600 transition line-clamp-2">
+                    <h3 className="mt-3 font-display text-xl font-bold leading-snug text-navy-900 group-hover:text-gold-600 transition line-clamp-2">
                       {post.title}
                     </h3>
                     <p className="mt-2.5 flex-1 text-sm leading-relaxed text-slate-600 line-clamp-3">

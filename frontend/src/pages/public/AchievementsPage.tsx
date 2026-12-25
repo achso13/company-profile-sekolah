@@ -147,7 +147,7 @@ export const AchievementsPage: React.FC = () => {
                     <div className="text-xs font-bold uppercase tracking-wider text-gold-700">
                       {ach.category}
                     </div>
-                    <h3 className="mt-1.5 font-serif text-xl font-bold text-navy-900">
+                    <h3 className="mt-1.5 font-display text-xl font-bold text-navy-900">
                       {ach.title}
                     </h3>
                     <div className="mt-2 text-sm font-semibold text-navy-700">{ach.student_name}</div>

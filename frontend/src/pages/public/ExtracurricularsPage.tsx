@@ -92,7 +92,7 @@ export const ExtracurricularsPage: React.FC = () => {
                     </span>
                   </div>
                   <div className="flex flex-1 flex-col p-6">
-                    <h3 className="font-serif text-xl font-bold text-navy-900">{item.name}</h3>
+                    <h3 className="font-display text-xl font-bold text-navy-900">{item.name}</h3>
                     <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
                       {item.description}
                     </p>
