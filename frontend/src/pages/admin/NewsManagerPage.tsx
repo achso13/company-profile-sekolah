@@ -213,7 +213,7 @@ export const NewsManagerPage: React.FC = () => {
 
           <Form.Item
             name="slug"
-            label="Slug URL (Opsional — otomatis dibuat dari judul jika dikosongkan)"
+            label="Slug URL (Opsional, otomatis dibuat dari judul jika dikosongkan)"
           >
             <Input placeholder="judul-berita-otomatis" />
           </Form.Item>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   CalendarClock,
   CheckCircle2,
@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import api from '../../services/api';
+import { ErrorNotice } from '../../components/public/ErrorNotice';
 import { PageHeader } from '../../components/public/PageHeader';
 import type { PPDBInfo } from '../../types';
 import { buildWhatsappURL } from '../../utils/format';
@@ -17,15 +18,22 @@ import { buildWhatsappURL } from '../../utils/format';
 export const PPDBPage: React.FC = () => {
   const [ppdb, setPpdb] = useState<PPDBInfo | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  useEffect(() => {
+  const loadPpdb = useCallback(() => {
+    setLoading(true);
+    setError(false);
     api
       .get<PPDBInfo>('/public/ppdb')
       .then((res) => setPpdb(res.data))
-      .catch(() => {})
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    loadPpdb();
+  }, [loadPpdb]);
 
   if (loading) {
     return (
@@ -42,7 +50,7 @@ export const PPDBPage: React.FC = () => {
     );
   }
 
-  if (!ppdb) {
+  if (error || !ppdb) {
     return (
       <div className="bg-white">
         <PageHeader
@@ -50,8 +58,12 @@ export const PPDBPage: React.FC = () => {
           title="Informasi PPDB"
           breadcrumb="PPDB"
         />
-        <div className="mx-auto max-w-5xl px-4 py-20 text-center text-slate-500">
-          Informasi PPDB belum tersedia saat ini.
+        <div className="mx-auto max-w-5xl px-4 py-14">
+          {error ? (
+            <ErrorNotice title="Informasi PPDB gagal dimuat" onRetry={loadPpdb} />
+          ) : (
+            <div className="text-center text-slate-600">Informasi PPDB belum tersedia saat ini.</div>
+          )}
         </div>
       </div>
     );
@@ -81,8 +93,9 @@ export const PPDBPage: React.FC = () => {
               </div>
               <div className="mt-1 inline-flex items-center gap-2">
                 <span
+                  aria-hidden="true"
                   className={`h-2.5 w-2.5 rounded-full ${
-                    ppdb.is_open ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'
+                    ppdb.is_open ? 'bg-emerald-600' : 'bg-rose-600'
                   }`}
                 />
                 <span className="font-serif text-lg font-bold text-navy-900">
@@ -108,7 +121,7 @@ export const PPDBPage: React.FC = () => {
                 href={ppdb.registration_url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-gold-500 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-gold-600"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-gold-400 px-6 py-3 text-sm font-bold text-navy-950 transition hover:bg-gold-300"
               >
                 Daftar Online Sekarang
                 <ExternalLink className="h-4 w-4" />
@@ -130,7 +143,7 @@ export const PPDBPage: React.FC = () => {
                 href={waLink}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800"
               >
                 <MessageCircle className="h-4 w-4" />
                 Tanya Panitia WA

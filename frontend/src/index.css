@@ -11,12 +11,53 @@
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 
+  /* Accessible pointer affordance set once in base layer (R-39) */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  /* High-contrast keyboard focus ring across all interactive elements (R-32) */
+  :where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid #0f294a;
+    outline-offset: 2px;
+  }
+
   /* Prevent Tailwind preflight from overriding Ant Design filled buttons */
   .ant-btn-primary:not(:disabled) {
     background-color: #0f294a;
   }
   .ant-btn-primary.ant-btn-dangerous:not(:disabled) {
     background-color: #dc2626;
+  }
+}
+
+/* Respect user reduced-motion preference (R-39) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -68,7 +109,7 @@
 .tiptap-editor .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   float: left;
-  color: #94a3b8;
+  color: #64748b;
   pointer-events: none;
   height: 0;
 }

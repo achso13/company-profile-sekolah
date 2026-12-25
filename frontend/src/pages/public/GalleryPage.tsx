@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Calendar, ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
 import api from '../../services/api';
+import { ErrorNotice } from '../../components/public/ErrorNotice';
 import { PageHeader } from '../../components/public/PageHeader';
 import type { GalleryItem } from '../../types';
 import { formatDateID } from '../../utils/format';
@@ -10,14 +11,21 @@ export const GalleryPage: React.FC = () => {
   const [category, setCategory] = useState('Semua');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  useEffect(() => {
+  const loadGallery = useCallback(() => {
+    setLoading(true);
+    setError(false);
     api
       .get<GalleryItem[]>('/public/gallery')
       .then((res) => setItems(res.data || []))
-      .catch(() => {})
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    loadGallery();
+  }, [loadGallery]);
 
   const categories = useMemo(() => {
     const s = new Set<string>();
@@ -31,6 +39,23 @@ export const GalleryPage: React.FC = () => {
   );
 
   const activeItem = lightboxIdx !== null ? filtered[lightboxIdx] : null;
+
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIdx(null);
+      if (e.key === 'ArrowRight' && filtered.length > 1) {
+        setLightboxIdx((prev) => (prev !== null ? (prev + 1) % filtered.length : null));
+      }
+      if (e.key === 'ArrowLeft' && filtered.length > 1) {
+        setLightboxIdx((prev) =>
+          prev !== null ? (prev - 1 + filtered.length) % filtered.length : null
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIdx, filtered.length]);
 
   return (
     <div className="bg-white">
@@ -63,7 +88,11 @@ export const GalleryPage: React.FC = () => {
             ))}
           </div>
 
-          {loading ? (
+          {error ? (
+            <div className="mt-10">
+              <ErrorNotice title="Galeri kegiatan gagal dimuat" onRetry={loadGallery} />
+            </div>
+          ) : loading ? (
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div key={i} className="aspect-[4/3] animate-pulse rounded-2xl bg-slate-100" />
@@ -84,8 +113,8 @@ export const GalleryPage: React.FC = () => {
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-900/20 to-transparent" />
-                  <div className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white opacity-0 backdrop-blur-sm transition group-hover:opacity-100">
-                    <ZoomIn className="h-4 w-4" />
+                  <div className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-navy-950/75 text-white opacity-0 transition group-hover:opacity-100">
+                    <ZoomIn className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div className="absolute bottom-4 left-4 right-4 text-white">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-gold-300">
@@ -108,19 +137,22 @@ export const GalleryPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Lightbox Modal */}
+      {/* Lightbox Modal (Escape & Arrow keys supported, solid backdrop) */}
       {activeItem && lightboxIdx !== null && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/92 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeItem.title}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/95 p-4"
           onClick={() => setLightboxIdx(null)}
         >
           <button
             type="button"
             onClick={() => setLightboxIdx(null)}
             aria-label="Tutup galeri"
-            className="absolute right-5 top-5 rounded-full bg-white/15 p-2.5 text-white hover:bg-white/25"
+            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
           >
-            <X className="h-6 w-6" />
+            <X className="h-6 w-6" aria-hidden="true" />
           </button>
 
           {filtered.length > 1 && (
@@ -132,9 +164,9 @@ export const GalleryPage: React.FC = () => {
                   e.stopPropagation();
                   setLightboxIdx((lightboxIdx - 1 + filtered.length) % filtered.length);
                 }}
-                className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/15 p-3 text-white hover:bg-gold-500"
+                className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-gold-400 hover:text-navy-950"
               >
-                <ChevronLeft className="h-6 w-6" />
+                <ChevronLeft className="h-6 w-6" aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -143,9 +175,9 @@ export const GalleryPage: React.FC = () => {
                   e.stopPropagation();
                   setLightboxIdx((lightboxIdx + 1) % filtered.length);
                 }}
-                className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/15 p-3 text-white hover:bg-gold-500"
+                className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-gold-400 hover:text-navy-950"
               >
-                <ChevronRight className="h-6 w-6" />
+                <ChevronRight className="h-6 w-6" aria-hidden="true" />
               </button>
             </>
           )}

@@ -22,7 +22,7 @@ export const AboutPage: React.FC = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-12 items-start">
             <div className="lg:col-span-7">
-              <span className="text-xs font-bold uppercase tracking-widest text-gold-600">
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
                 Sejarah & Dedikasi
               </span>
               <h2 className="mt-2 font-serif text-3xl font-bold text-navy-900">
@@ -43,7 +43,7 @@ export const AboutPage: React.FC = () => {
                         key={idx}
                         className="flex items-center gap-3 rounded-xl border border-slate-200 bg-ivory p-4"
                       >
-                        <Shield className="h-5 w-5 shrink-0 text-gold-600" />
+                        <Shield className="h-5 w-5 shrink-0 text-gold-700" aria-hidden="true" />
                         <span className="text-sm font-semibold text-navy-900">{val}</span>
                       </div>
                     ))}
@@ -95,7 +95,7 @@ export const AboutPage: React.FC = () => {
       <section className="py-16 md:py-20 bg-ivory">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="text-xs font-bold uppercase tracking-widest text-gold-600">
+            <span className="text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
               Arah & Tujuan
             </span>
             <h2 className="mt-2 font-serif text-3xl font-bold text-navy-900 sm:text-4xl">
@@ -129,7 +129,7 @@ export const AboutPage: React.FC = () => {
               <ul className="mt-6 space-y-4">
                 {(settings.missions || []).map((mission, idx) => (
                   <li key={idx} className="flex items-start gap-3.5">
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-gold-600" />
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-gold-700" aria-hidden="true" />
                     <span className="text-base leading-relaxed text-slate-700">{mission}</span>
                   </li>
                 ))}
@@ -161,11 +161,11 @@ export const AboutPage: React.FC = () => {
                 <div className="mt-3 font-serif text-base font-bold text-navy-900">
                   {settings.principal_name}
                 </div>
-                <div className="text-xs text-gold-600 font-medium">{settings.principal_title}</div>
+                <div className="text-xs text-gold-700 font-semibold">{settings.principal_title}</div>
               </div>
 
               <div className="flex-1">
-                <span className="text-xs font-bold uppercase tracking-widest text-gold-600">
+                <span className="text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
                   Sambutan Pimpinan
                 </span>
                 <h3 className="mt-1 font-serif text-2xl font-bold text-navy-900">

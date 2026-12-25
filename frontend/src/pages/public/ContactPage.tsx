@@ -105,7 +105,7 @@ export const ContactPage: React.FC = () => {
                     )}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-700"
+                    className="mt-8 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-800"
                   >
                     <MessageCircle className="h-4 w-4" />
                     Chat Langsung via WhatsApp
@@ -117,7 +117,7 @@ export const ContactPage: React.FC = () => {
             {/* Contact Form */}
             <div className="lg:col-span-7">
               <div className="rounded-2xl border border-slate-200 bg-white p-7 sm:p-9 shadow-card">
-                <span className="text-xs font-bold uppercase tracking-widest text-gold-600">
+                <span className="text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
                   Formulir Pesan
                 </span>
                 <h2 className="mt-1 font-serif text-2xl font-bold text-navy-900 sm:text-3xl">
@@ -143,79 +143,84 @@ export const ContactPage: React.FC = () => {
                 <form onSubmit={handleSubmit} className="mt-6 space-y-5">
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-800">
+                      <label htmlFor="contact-name" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-900">
                         Nama Lengkap *
                       </label>
                       <input
+                        id="contact-name"
                         type="text"
                         required
                         value={form.name}
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
                         placeholder="Nama Anda"
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-navy-500 focus:bg-white"
+                        className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-navy-900 transition focus:border-navy-700"
                       />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-800">
+                      <label htmlFor="contact-email" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-900">
                         Email *
                       </label>
                       <input
+                        id="contact-email"
                         type="email"
                         required
                         value={form.email}
                         onChange={(e) => setForm({ ...form, email: e.target.value })}
                         placeholder="nama@email.com"
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-navy-500 focus:bg-white"
+                        className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-navy-900 transition focus:border-navy-700"
                       />
                     </div>
                   </div>
 
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-800">
+                      <label htmlFor="contact-phone" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-900">
                         No. WhatsApp / Telepon
                       </label>
                       <input
+                        id="contact-phone"
                         type="text"
                         value={form.phone}
                         onChange={(e) => setForm({ ...form, phone: e.target.value })}
                         placeholder="08xxxxxxxxxx"
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-navy-500 focus:bg-white"
+                        className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-navy-900 transition focus:border-navy-700"
                       />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-800">
+                      <label htmlFor="contact-subject" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-900">
                         Subjek Pesan *
                       </label>
                       <input
+                        id="contact-subject"
                         type="text"
                         required
                         value={form.subject}
                         onChange={(e) => setForm({ ...form, subject: e.target.value })}
                         placeholder="Misal: Informasi PPDB / Kerjasama"
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-navy-500 focus:bg-white"
+                        className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-navy-900 transition focus:border-navy-700"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-800">
+                    <label htmlFor="contact-message" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-900">
                       Isi Pesan *
                     </label>
                     <textarea
+                      id="contact-message"
                       required
                       rows={5}
                       value={form.message}
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
                       placeholder="Tuliskan pertanyaan atau pesan Anda secara lengkap..."
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-navy-500 focus:bg-white"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-navy-900 transition focus:border-navy-700"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center gap-2 rounded-xl bg-navy-800 px-7 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-navy-900 disabled:opacity-60"
+                    className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-navy-900 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-navy-800 disabled:opacity-60"
                   >
                     <Send className="h-4 w-4" />
                     {submitting ? 'Mengirim Pesan...' : 'Kirim Pesan'}

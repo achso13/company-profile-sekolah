@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { BookOpen, Building2, CheckCircle2 } from 'lucide-react';
 import api from '../../services/api';
+import { ErrorNotice } from '../../components/public/ErrorNotice';
 import { PageHeader } from '../../components/public/PageHeader';
 import type { Facility } from '../../types';
 
@@ -8,14 +9,21 @@ export const FacilitiesPage: React.FC = () => {
   const [items, setItems] = useState<Facility[]>([]);
   const [tab, setTab] = useState<'all' | 'program_akademik' | 'fasilitas'>('all');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  useEffect(() => {
+  const loadFacilities = useCallback(() => {
+    setLoading(true);
+    setError(false);
     api
       .get<Facility[]>('/public/facilities')
       .then((res) => setItems(res.data || []))
-      .catch(() => {})
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    loadFacilities();
+  }, [loadFacilities]);
 
   const programs = useMemo(() => items.filter((i) => i.type === 'program_akademik'), [items]);
   const facilities = useMemo(() => items.filter((i) => i.type === 'fasilitas'), [items]);
@@ -30,10 +38,10 @@ export const FacilitiesPage: React.FC = () => {
           <div className="relative h-56 overflow-hidden bg-navy-100">
             <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
             <span
-              className={`absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase ${
+              className={`absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold uppercase ${
                 item.type === 'program_akademik'
-                  ? 'bg-gold-500 text-white'
-                  : 'bg-navy-900/90 text-gold-200'
+                  ? 'bg-gold-400 text-navy-950'
+                  : 'bg-navy-900/95 text-gold-200'
               }`}
             >
               {item.type === 'program_akademik' ? (
@@ -54,7 +62,7 @@ export const FacilitiesPage: React.FC = () => {
               <ul className="mt-5 space-y-2 border-t border-slate-100 pt-4">
                 {item.highlights.map((h, i) => (
                   <li key={i} className="flex items-start gap-2.5 text-sm text-slate-700">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold-700" aria-hidden="true" />
                     <span>{h}</span>
                   </li>
                 ))}
@@ -98,7 +106,11 @@ export const FacilitiesPage: React.FC = () => {
             ))}
           </div>
 
-          {loading ? (
+          {error ? (
+            <div className="mt-10">
+              <ErrorNotice title="Data fasilitas dan program gagal dimuat" onRetry={loadFacilities} />
+            </div>
+          ) : loading ? (
             <div className="mt-10 grid gap-8 md:grid-cols-2">
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="h-80 animate-pulse rounded-2xl bg-slate-100" />
@@ -109,7 +121,7 @@ export const FacilitiesPage: React.FC = () => {
               {(tab === 'all' || tab === 'program_akademik') && programs.length > 0 && (
                 <div>
                   <div className="mb-6">
-                    <span className="text-xs font-bold uppercase tracking-widest text-gold-600">
+                    <span className="text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
                       Kurikulum & Pembinaan
                     </span>
                     <h2 className="mt-1 font-serif text-3xl font-bold text-navy-900">
@@ -123,7 +135,7 @@ export const FacilitiesPage: React.FC = () => {
               {(tab === 'all' || tab === 'fasilitas') && facilities.length > 0 && (
                 <div>
                   <div className="mb-6">
-                    <span className="text-xs font-bold uppercase tracking-widest text-gold-600">
+                    <span className="text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
                       Infrastruktur Belajar
                     </span>
                     <h2 className="mt-1 font-serif text-3xl font-bold text-navy-900">

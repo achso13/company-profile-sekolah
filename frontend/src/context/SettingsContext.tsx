@@ -55,7 +55,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const { data } = await api.get<SchoolSetting>('/public/settings');
       if (data && data.school_name) {
         setSettings(data);
-        document.title = `${data.school_name} — Portal Resmi Sekolah`;
+        document.title = `${data.school_name} | Portal Resmi Sekolah`;
       }
     } catch {
       // Keep default fallback settings if API is waking up

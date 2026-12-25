@@ -60,5 +60,14 @@ describe('HeroSliderSection', () => {
 
     await user.click(screen.getByLabelText('Slide sebelumnya'));
     expect(screen.getByText('Slide Pertama Sekolah Unggul')).toBeInTheDocument();
+
+    // Pause / Play control toggles aria-pressed cleanly (R-39)
+    const pauseBtn = screen.getByRole('button', { name: /Jeda slide otomatis/i });
+    expect(pauseBtn).toHaveAttribute('aria-pressed', 'false');
+    await user.click(pauseBtn);
+    expect(screen.getByRole('button', { name: /Putar slide otomatis/i })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
   });
 });
