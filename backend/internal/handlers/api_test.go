@@ -1,0 +1,258 @@
+package handlers_test
+
+import (
+	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/gin-gonic/gin"
+	"github.com/glebarez/sqlite"
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
+
+	"school-company-profile/backend/internal/config"
+	"school-company-profile/backend/internal/database"
+	"school-company-profile/backend/internal/handlers"
+	"school-company-profile/backend/internal/middleware"
+	"school-company-profile/backend/internal/models"
+	"school-company-profile/backend/internal/services"
+)
+
+func setupTestRouter(t *testing.T) (*gin.Engine, *gorm.DB) {
+	t.Helper()
+	gin.SetMode(gin.TestMode)
+
+	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{
+		Logger: logger.Default.LogMode(logger.Silent),
+	})
+	if err != nil {
+		t.Fatalf("open in-memory sqlite: %v", err)
+	}
+	if err := db.AutoMigrate(
+		&models.User{},
+		&models.SchoolSetting{},
+		&models.HeroSlider{},
+		&models.OrgMember{},
+		&models.NewsPost{},
+		&models.Announcement{},
+		&models.Achievement{},
+		&models.Extracurricular{},
+		&models.GalleryItem{},
+		&models.Facility{},
+		&models.PPDBInfo{},
+		&models.ContactMessage{},
+	); err != nil {
+		t.Fatalf("automigrate: %v", err)
+	}
+	database.SeedIfEmpty(db)
+
+	cfg := &config.Config{
+		JWTSecret:      "unit-test-jwt-secret-key-min-32-chars",
+		JWTExpireHours: 24,
+		PublicBaseURL:  "http://localhost:8080",
+	}
+	storage := services.NewStorageService(cfg)
+	authHandler := handlers.NewAuthHandler(db, cfg)
+	publicHandler := handlers.NewPublicHandler(db)
+	adminHandler := handlers.NewAdminHandler(db, storage)
+
+	r := gin.New()
+	api := r.Group("/api")
+	{
+		auth := api.Group("/auth")
+		auth.POST("/login", authHandler.Login)
+		auth.GET("/me", middleware.AuthRequired(cfg), authHandler.Me)
+
+		pub := api.Group("/public")
+		pub.GET("/home", publicHandler.GetHome)
+		pub.GET("/org-members", publicHandler.GetOrgMembers)
+		pub.GET("/news", publicHandler.GetNews)
+		pub.GET("/news/:slug", publicHandler.GetNewsBySlug)
+		pub.POST("/contact", publicHandler.SubmitContact)
+
+		admin := api.Group("/admin", middleware.AuthRequired(cfg))
+		editorAllowed := admin.Group("", middleware.RequireRoles("super_admin", "editor"))
+		editorAllowed.GET("/dashboard", adminHandler.GetDashboard)
+		editorAllowed.GET("/news", adminHandler.ListNews)
+		editorAllowed.POST("/news", adminHandler.CreateNews)
+		editorAllowed.DELETE("/news/:id", adminHandler.DeleteNews)
+
+		superOnly := admin.Group("", middleware.RequireRoles("super_admin"))
+		superOnly.GET("/settings", adminHandler.GetSettings)
+		superOnly.GET("/users", adminHandler.ListUsers)
+		superOnly.GET("/messages", adminHandler.ListMessages)
+	}
+
+	return r, db
+}
+
+func performJSON(r *gin.Engine, method, path string, body interface{}, token string) *httptest.ResponseRecorder {
+	var buf bytes.Buffer
+	if body != nil {
+		_ = json.NewEncoder(&buf).Encode(body)
+	}
+	req := httptest.NewRequest(method, path, &buf)
+	req.Header.Set("Content-Type", "application/json")
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	return w
+}
+
+func loginAs(t *testing.T, r *gin.Engine, email, password string) string {
+	t.Helper()
+	w := performJSON(r, http.MethodPost, "/api/auth/login", map[string]string{
+		"email":    email,
+		"password": password,
+	}, "")
+	if w.Code != http.StatusOK {
+		t.Fatalf("login failed (%d): %s", w.Code, w.Body.String())
+	}
+	var resp struct {
+		Token string `json:"token"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil || resp.Token == "" {
+		t.Fatalf("missing token in login response: %s", w.Body.String())
+	}
+	return resp.Token
+}
+
+func TestPublicEndpoints(t *testing.T) {
+	r, _ := setupTestRouter(t)
+
+	t.Run("GET /api/public/home returns seeded data", func(t *testing.T) {
+		w := performJSON(r, http.MethodGet, "/api/public/home", nil, "")
+		if w.Code != http.StatusOK {
+			t.Fatalf("got %d, want 200", w.Code)
+		}
+		var body struct {
+			Settings   models.SchoolSetting `json:"settings"`
+			Sliders    []models.HeroSlider  `json:"sliders"`
+			LatestNews []models.NewsPost    `json:"latest_news"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		if body.Settings.SchoolName != "SMA Nusantara Mandiri" {
+			t.Fatalf("unexpected school_name: %s", body.Settings.SchoolName)
+		}
+		if len(body.Sliders) == 0 || len(body.LatestNews) == 0 {
+			t.Fatalf("expected seeded sliders and news")
+		}
+	})
+
+	t.Run("GET /api/public/news/:slug increments views", func(t *testing.T) {
+		slug := "tim-riset-sma-nusantara-raih-medali-emas-osn-2026"
+		w1 := performJSON(r, http.MethodGet, "/api/public/news/"+slug, nil, "")
+		if w1.Code != http.StatusOK {
+			t.Fatalf("got %d, want 200", w1.Code)
+		}
+		var res1 struct {
+			Post models.NewsPost `json:"post"`
+		}
+		_ = json.Unmarshal(w1.Body.Bytes(), &res1)
+
+		w2 := performJSON(r, http.MethodGet, "/api/public/news/"+slug, nil, "")
+		var res2 struct {
+			Post models.NewsPost `json:"post"`
+		}
+		_ = json.Unmarshal(w2.Body.Bytes(), &res2)
+
+		if res2.Post.Views != res1.Post.Views+1 {
+			t.Fatalf("expected views to increment from %d to %d, got %d", res1.Post.Views, res1.Post.Views+1, res2.Post.Views)
+		}
+	})
+
+	t.Run("POST /api/public/contact validates and persists message", func(t *testing.T) {
+		bad := performJSON(r, http.MethodPost, "/api/public/contact", map[string]string{
+			"name": "A", "email": "not-an-email", "subject": "Hi", "message": "short",
+		}, "")
+		if bad.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 for invalid contact, got %d", bad.Code)
+		}
+
+		good := performJSON(r, http.MethodPost, "/api/public/contact", map[string]string{
+			"name":    "Budi Santoso",
+			"email":   "budi@example.com",
+			"phone":   "081234567890",
+			"subject": "Pertanyaan PPDB",
+			"message": "Halo, apakah jalur prestasi masih dibuka minggu depan?",
+		}, "")
+		if good.Code != http.StatusCreated {
+			t.Fatalf("expected 201, got %d: %s", good.Code, good.Body.String())
+		}
+	})
+}
+
+func TestAuthAndAdminRBAC(t *testing.T) {
+	r, _ := setupTestRouter(t)
+
+	t.Run("rejects wrong password", func(t *testing.T) {
+		w := performJSON(r, http.MethodPost, "/api/auth/login", map[string]string{
+			"email":    "admin@smanusantara.sch.id",
+			"password": "wrongpassword",
+		}, "")
+		if w.Code != http.StatusUnauthorized {
+			t.Fatalf("expected 401, got %d", w.Code)
+		}
+	})
+
+	adminToken := loginAs(t, r, "admin@smanusantara.sch.id", "admin123")
+	editorToken := loginAs(t, r, "editor@smanusantara.sch.id", "editor123")
+
+	t.Run("editor can create news with auto-generated unique slug", func(t *testing.T) {
+		payload := map[string]interface{}{
+			"title":    "Berita Uji Coba Unit Test",
+			"excerpt":  "Ringkasan uji coba",
+			"content":  "<p>Konten berita uji coba unit test.</p>",
+			"category": "Berita Sekolah",
+			"status":   "published",
+		}
+		w1 := performJSON(r, http.MethodPost, "/api/admin/news", payload, editorToken)
+		if w1.Code != http.StatusCreated {
+			t.Fatalf("expected 201, got %d: %s", w1.Code, w1.Body.String())
+		}
+		var created1 models.NewsPost
+		_ = json.Unmarshal(w1.Body.Bytes(), &created1)
+		if created1.Slug != "berita-uji-coba-unit-test" {
+			t.Fatalf("unexpected slug: %s", created1.Slug)
+		}
+
+		// Second post with same title should get suffixed slug
+		w2 := performJSON(r, http.MethodPost, "/api/admin/news", payload, editorToken)
+		if w2.Code != http.StatusCreated {
+			t.Fatalf("expected 201 on duplicate title, got %d", w2.Code)
+		}
+		var created2 models.NewsPost
+		_ = json.Unmarshal(w2.Body.Bytes(), &created2)
+		if created2.Slug != "berita-uji-coba-unit-test-1" {
+			t.Fatalf("expected unique slug suffix, got: %s", created2.Slug)
+		}
+	})
+
+	t.Run("editor is forbidden from super_admin routes", func(t *testing.T) {
+		w := performJSON(r, http.MethodGet, "/api/admin/users", nil, editorToken)
+		if w.Code != http.StatusForbidden {
+			t.Fatalf("expected 403 for editor on /admin/users, got %d", w.Code)
+		}
+		wSettings := performJSON(r, http.MethodGet, "/api/admin/settings", nil, editorToken)
+		if wSettings.Code != http.StatusForbidden {
+			t.Fatalf("expected 403 for editor on /admin/settings, got %d", wSettings.Code)
+		}
+	})
+
+	t.Run("super_admin can access users and dashboard", func(t *testing.T) {
+		wUsers := performJSON(r, http.MethodGet, "/api/admin/users", nil, adminToken)
+		if wUsers.Code != http.StatusOK {
+			t.Fatalf("expected 200 for super_admin on /admin/users, got %d", wUsers.Code)
+		}
+		wDash := performJSON(r, http.MethodGet, "/api/admin/dashboard", nil, adminToken)
+		if wDash.Code != http.StatusOK {
+			t.Fatalf("expected 200 for dashboard, got %d", wDash.Code)
+		}
+	})
+}

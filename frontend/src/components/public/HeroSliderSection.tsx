@@ -86,7 +86,7 @@ export const HeroSliderSection: React.FC<HeroSliderSectionProps> = ({ sliders })
       ))}
 
       {/* Content */}
-      <div className="relative z-20 mx-auto flex h-full max-w-7xl items-center px-4 sm:px-6 lg:px-8 pb-10">
+      <div className="relative z-20 mx-auto flex h-full max-w-7xl items-center px-4 sm:px-6 md:px-16 lg:px-20 pb-10">
         <div className="max-w-2xl text-white">
           {active.badge && (
             <span className="inline-flex items-center gap-2 rounded-full border border-gold-300/40 bg-gold-500/20 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-gold-200 backdrop-blur-sm">
