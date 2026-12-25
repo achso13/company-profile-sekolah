@@ -1,0 +1,17 @@
+# Dependencies & Build
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+frontend/.env
+frontend/.env.local
+backend/.env
+backend/server
+backend/server.exe
+backend/local.db
+backend/uploads/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

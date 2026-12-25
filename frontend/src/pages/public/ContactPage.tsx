@@ -1,0 +1,244 @@
+import React, { useState } from 'react';
+import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
+import api from '../../services/api';
+import { PageHeader } from '../../components/public/PageHeader';
+import { useSettings } from '../../context/SettingsContext';
+import { buildWhatsappURL } from '../../utils/format';
+
+export const ContactPage: React.FC = () => {
+  const { settings } = useSettings();
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    subject: '',
+    message: '',
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setSuccessMsg('');
+    setErrorMsg('');
+    try {
+      const { data } = await api.post<{ message: string }>('/public/contact', form);
+      setSuccessMsg(data.message || 'Pesan Anda berhasil dikirim!');
+      setForm({ name: '', email: '', phone: '', subject: '', message: '' });
+    } catch (err: unknown) {
+      const apiErr = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
+      setErrorMsg(apiErr || 'Gagal mengirim pesan. Pastikan semua kolom diisi dengan benar.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="bg-white">
+      <PageHeader
+        eyebrow="Hubungi Kami"
+        title="Kontak & Lokasi Sekolah"
+        subtitle="Tim Humas dan Tata Usaha siap melayani pertanyaan orang tua, calon peserta didik, alumni, maupun mitra kerjasama."
+        breadcrumb="Kontak"
+      />
+
+      <section className="py-14 md:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-12">
+            {/* Contact Info Cards */}
+            <div className="space-y-5 lg:col-span-5">
+              <div className="rounded-2xl bg-navy-900 p-8 text-white shadow-soft">
+                <h2 className="font-serif text-2xl font-bold text-white">Informasi Kontak</h2>
+                <p className="mt-2 text-sm text-navy-200">
+                  Silakan hubungi kami melalui kanal resmi berikut atau kunjungi langsung kampus sekolah.
+                </p>
+
+                <div className="mt-7 space-y-5 text-sm">
+                  <div className="flex items-start gap-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-gold-300">
+                      <MapPin className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-gold-300">Alamat Kampus</div>
+                      <div className="mt-0.5 text-navy-100 leading-relaxed">{settings.address}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-gold-300">
+                      <Phone className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-gold-300">Telepon</div>
+                      <div className="mt-0.5 text-navy-100">{settings.phone}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-gold-300">
+                      <Mail className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-gold-300">Email Resmi</div>
+                      <div className="mt-0.5 text-navy-100">{settings.email}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-gold-300">
+                      <Clock className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-gold-300">Jam Layanan</div>
+                      <div className="mt-0.5 text-navy-100">{settings.operational_hours}</div>
+                    </div>
+                  </div>
+                </div>
+
+                {settings.whatsapp && (
+                  <a
+                    href={buildWhatsappURL(
+                      settings.whatsapp,
+                      `Halo ${settings.school_name}, saya ingin bertanya...`
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-700"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Chat Langsung via WhatsApp
+                  </a>
+                )}
+              </div>
+            </div>
+
+            {/* Contact Form */}
+            <div className="lg:col-span-7">
+              <div className="rounded-2xl border border-slate-200 bg-white p-7 sm:p-9 shadow-card">
+                <span className="text-xs font-bold uppercase tracking-widest text-gold-600">
+                  Formulir Pesan
+                </span>
+                <h2 className="mt-1 font-serif text-2xl font-bold text-navy-900 sm:text-3xl">
+                  Kirim Pesan ke Sekolah
+                </h2>
+                <p className="mt-2 text-sm text-slate-600">
+                  Pesan Anda akan langsung masuk ke Kotak Masuk tim admin & humas sekolah.
+                </p>
+
+                {successMsg && (
+                  <div className="mt-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                    <span>{successMsg}</span>
+                  </div>
+                )}
+
+                {errorMsg && (
+                  <div className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+                    {errorMsg}
+                  </div>
+                )}
+
+                <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-800">
+                        Nama Lengkap *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        placeholder="Nama Anda"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-navy-500 focus:bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-800">
+                        Email *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        placeholder="nama@email.com"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-navy-500 focus:bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-800">
+                        No. WhatsApp / Telepon
+                      </label>
+                      <input
+                        type="text"
+                        value={form.phone}
+                        onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                        placeholder="08xxxxxxxxxx"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-navy-500 focus:bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-800">
+                        Subjek Pesan *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={form.subject}
+                        onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                        placeholder="Misal: Informasi PPDB / Kerjasama"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-navy-500 focus:bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-800">
+                      Isi Pesan *
+                    </label>
+                    <textarea
+                      required
+                      rows={5}
+                      value={form.message}
+                      onChange={(e) => setForm({ ...form, message: e.target.value })}
+                      placeholder="Tuliskan pertanyaan atau pesan Anda secara lengkap..."
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-navy-500 focus:bg-white"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="inline-flex items-center gap-2 rounded-xl bg-navy-800 px-7 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-navy-900 disabled:opacity-60"
+                  >
+                    <Send className="h-4 w-4" />
+                    {submitting ? 'Mengirim Pesan...' : 'Kirim Pesan'}
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          {/* Google Maps Embed */}
+          {settings.maps_embed_url && (
+            <div className="mt-14 overflow-hidden rounded-2xl border border-slate-200 shadow-card">
+              <iframe
+                title="Peta Lokasi Sekolah"
+                src={settings.maps_embed_url}
+                className="h-[400px] w-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+};
