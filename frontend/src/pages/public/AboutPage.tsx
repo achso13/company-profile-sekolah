@@ -25,7 +25,7 @@ export const AboutPage: React.FC = () => {
               <span className="text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
                 Sejarah & Dedikasi
               </span>
-              <h2 className="mt-2 font-serif text-3xl font-bold text-navy-900">
+              <h2 className="mt-2 font-display text-3xl font-bold text-navy-900">
                 Mengabdi untuk Pendidikan Berkualitas Sejak {settings.founded_year}
               </h2>
               <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-600 whitespace-pre-line">
@@ -58,28 +58,28 @@ export const AboutPage: React.FC = () => {
                   <Award className="h-4 w-4" />
                   {settings.accreditation}
                 </div>
-                <h3 className="mt-4 font-serif text-2xl font-bold">Sekilas Fakta Sekolah</h3>
+                <h3 className="mt-4 font-display text-2xl font-bold">Sekilas Fakta Sekolah</h3>
                 <div className="mt-6 grid grid-cols-2 gap-5">
                   <div className="rounded-xl bg-white/5 p-4 border border-white/10">
-                    <div className="font-serif text-3xl font-bold text-gold-300">
+                    <div className="font-display text-3xl font-bold text-gold-300">
                       {settings.founded_year}
                     </div>
                     <div className="mt-1 text-xs text-navy-200">Tahun Berdiri</div>
                   </div>
                   <div className="rounded-xl bg-white/5 p-4 border border-white/10">
-                    <div className="font-serif text-3xl font-bold text-gold-300">
+                    <div className="font-display text-3xl font-bold text-gold-300">
                       {formatNumber(settings.stats_students)}+
                     </div>
                     <div className="mt-1 text-xs text-navy-200">Siswa Aktif</div>
                   </div>
                   <div className="rounded-xl bg-white/5 p-4 border border-white/10">
-                    <div className="font-serif text-3xl font-bold text-gold-300">
+                    <div className="font-display text-3xl font-bold text-gold-300">
                       {formatNumber(settings.stats_teachers)}+
                     </div>
                     <div className="mt-1 text-xs text-navy-200">Guru & Tenaga Kependidikan</div>
                   </div>
                   <div className="rounded-xl bg-white/5 p-4 border border-white/10">
-                    <div className="font-serif text-3xl font-bold text-gold-300">
+                    <div className="font-display text-3xl font-bold text-gold-300">
                       {formatNumber(settings.stats_alumni)}+
                     </div>
                     <div className="mt-1 text-xs text-navy-200">Alumni Tersebar</div>
@@ -98,7 +98,7 @@ export const AboutPage: React.FC = () => {
             <span className="text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
               Arah & Tujuan
             </span>
-            <h2 className="mt-2 font-serif text-3xl font-bold text-navy-900 sm:text-4xl">
+            <h2 className="mt-2 font-display text-3xl font-bold text-navy-900 sm:text-4xl">
               Visi & Misi Sekolah
             </h2>
           </div>
@@ -109,8 +109,8 @@ export const AboutPage: React.FC = () => {
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gold-500/20 text-gold-300">
                   <Compass className="h-6 w-6" />
                 </div>
-                <h3 className="mt-5 font-serif text-2xl font-bold text-gold-300">Visi</h3>
-                <p className="mt-4 font-serif text-xl leading-relaxed text-white">
+                <h3 className="mt-5 font-display text-2xl font-bold text-gold-300">Visi</h3>
+                <p className="mt-4 font-display text-xl leading-relaxed text-white">
                   “{settings.vision}”
                 </p>
               </div>
@@ -124,7 +124,7 @@ export const AboutPage: React.FC = () => {
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-navy-50 text-navy-800">
                   <Target className="h-6 w-6" />
                 </div>
-                <h3 className="font-serif text-2xl font-bold text-navy-900">Misi</h3>
+                <h3 className="font-display text-2xl font-bold text-navy-900">Misi</h3>
               </div>
               <ul className="mt-6 space-y-4">
                 {(settings.missions || []).map((mission, idx) => (
@@ -158,7 +158,7 @@ export const AboutPage: React.FC = () => {
                     </div>
                   )}
                 </div>
-                <div className="mt-3 font-serif text-base font-bold text-navy-900">
+                <div className="mt-3 font-display text-base font-bold text-navy-900">
                   {settings.principal_name}
                 </div>
                 <div className="text-xs text-gold-700 font-semibold">{settings.principal_title}</div>
@@ -168,7 +168,7 @@ export const AboutPage: React.FC = () => {
                 <span className="text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
                   Sambutan Pimpinan
                 </span>
-                <h3 className="mt-1 font-serif text-2xl font-bold text-navy-900">
+                <h3 className="mt-1 font-display text-2xl font-bold text-navy-900">
                   Pesan Kepala Sekolah
                 </h3>
                 <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 whitespace-pre-line sm:text-base">

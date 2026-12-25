@@ -149,7 +149,7 @@ export const PublicLayout: React.FC = () => {
               </div>
             )}
             <div className="min-w-0 leading-tight">
-              <div className="truncate font-serif text-base font-bold text-navy-900 sm:text-lg lg:text-xl">
+              <div className="truncate font-display text-base font-bold text-navy-900 sm:text-lg lg:text-xl">
                 {settings.school_name}
               </div>
               <div className="hidden text-[11px] font-semibold uppercase tracking-[0.12em] text-gold-700 sm:block">
@@ -337,7 +337,7 @@ export const PublicLayout: React.FC = () => {
                   <GraduationCap className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <div className="font-serif text-lg font-bold text-white">
+                  <div className="font-display text-lg font-bold text-white">
                     {settings.school_name}
                   </div>
                   <div className="text-xs font-medium text-gold-300">{settings.accreditation}</div>

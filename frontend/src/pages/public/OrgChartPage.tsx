@@ -53,7 +53,7 @@ const OrgNodeCard: React.FC<{ node: OrgTreeNode; depth?: number }> = ({ node, de
         >
           {node.position}
         </div>
-        <div className={`mt-1 font-serif text-sm font-bold ${isRoot ? 'text-white' : 'text-navy-900'}`}>
+        <div className={`mt-1 font-display text-sm font-bold ${isRoot ? 'text-white' : 'text-navy-900'}`}>
           {node.name}
         </div>
         {node.nip && (
@@ -146,7 +146,7 @@ export const OrgChartPage: React.FC = () => {
             <span className="text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
               Bagan Hierarki Pimpinan
             </span>
-            <h2 className="mt-2 font-serif text-3xl font-bold text-navy-900">
+            <h2 className="mt-2 font-display text-3xl font-bold text-navy-900">
               Susunan Pimpinan & Koordinator
             </h2>
             <p className="mt-2 text-sm text-slate-600">
@@ -183,7 +183,7 @@ export const OrgChartPage: React.FC = () => {
                 <Users className="h-4 w-4" aria-hidden="true" />
                 Direktori Sivitas
               </span>
-              <h2 className="mt-2 font-serif text-3xl font-bold text-navy-900">
+              <h2 className="mt-2 font-display text-3xl font-bold text-navy-900">
                 Daftar Lengkap Guru & Tenaga Kependidikan
               </h2>
             </div>
@@ -246,7 +246,7 @@ export const OrgChartPage: React.FC = () => {
                   <span className="inline-block rounded-md bg-navy-50 px-2 py-0.5 text-[11px] font-bold text-navy-700">
                     {member.division}
                   </span>
-                  <h3 className="mt-1.5 font-serif text-base font-bold text-navy-900">
+                  <h3 className="mt-1.5 font-display text-base font-bold text-navy-900">
                     {member.name}
                   </h3>
                   <div className="text-xs font-semibold text-gold-700">{member.position}</div>

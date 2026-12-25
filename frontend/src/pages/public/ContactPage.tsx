@@ -50,7 +50,7 @@ export const ContactPage: React.FC = () => {
             {/* Contact Info Cards */}
             <div className="space-y-5 lg:col-span-5">
               <div className="rounded-2xl bg-navy-900 p-8 text-white shadow-soft">
-                <h2 className="font-serif text-2xl font-bold text-white">Informasi Kontak</h2>
+                <h2 className="font-display text-2xl font-bold text-white">Informasi Kontak</h2>
                 <p className="mt-2 text-sm text-navy-200">
                   Silakan hubungi kami melalui kanal resmi berikut atau kunjungi langsung kampus sekolah.
                 </p>
@@ -120,7 +120,7 @@ export const ContactPage: React.FC = () => {
                 <span className="text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
                   Formulir Pesan
                 </span>
-                <h2 className="mt-1 font-serif text-2xl font-bold text-navy-900 sm:text-3xl">
+                <h2 className="mt-1 font-display text-2xl font-bold text-navy-900 sm:text-3xl">
                   Kirim Pesan ke Sekolah
                 </h2>
                 <p className="mt-2 text-sm text-slate-600">

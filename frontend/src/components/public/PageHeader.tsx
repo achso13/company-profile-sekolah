@@ -28,7 +28,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ eyebrow, title, subtitle
             <span className="h-px w-8 bg-gold-400" aria-hidden="true" />
             <span>{eyebrow}</span>
           </div>
-          <h1 className="mt-3 font-serif text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[44px] lg:leading-[1.15]">
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[44px] lg:leading-[1.15]">
             {title}
           </h1>
           {subtitle && (

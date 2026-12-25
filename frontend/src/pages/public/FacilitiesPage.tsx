@@ -53,7 +53,7 @@ export const FacilitiesPage: React.FC = () => {
             </span>
           </div>
           <div className="p-6 sm:p-7">
-            <h3 className="font-serif text-2xl font-bold text-navy-900">{item.name}</h3>
+            <h3 className="font-display text-2xl font-bold text-navy-900">{item.name}</h3>
             <p className="mt-2 text-sm font-medium text-navy-700">{item.summary}</p>
             {item.description && (
               <p className="mt-3 text-sm leading-relaxed text-slate-600">{item.description}</p>
@@ -124,7 +124,7 @@ export const FacilitiesPage: React.FC = () => {
                     <span className="text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
                       Kurikulum & Pembinaan
                     </span>
-                    <h2 className="mt-1 font-serif text-3xl font-bold text-navy-900">
+                    <h2 className="mt-1 font-display text-3xl font-bold text-navy-900">
                       Program Akademik Unggulan
                     </h2>
                   </div>
@@ -138,7 +138,7 @@ export const FacilitiesPage: React.FC = () => {
                     <span className="text-xs font-bold uppercase tracking-[0.14em] text-gold-700">
                       Infrastruktur Belajar
                     </span>
-                    <h2 className="mt-1 font-serif text-3xl font-bold text-navy-900">
+                    <h2 className="mt-1 font-display text-3xl font-bold text-navy-900">
                       Fasilitas Kampus Modern
                     </h2>
                   </div>

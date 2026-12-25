@@ -83,7 +83,7 @@ export const HomePage: React.FC = () => {
                 <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-600">
                   {stat.label}
                 </dt>
-                <dd className="mt-1.5 font-serif text-3xl font-bold tabular-nums text-navy-900 sm:text-4xl">
+                <dd className="mt-1.5 font-display text-3xl font-bold tabular-nums text-navy-900 sm:text-4xl">
                   {stat.value}
                 </dd>
               </div>
@@ -124,7 +124,7 @@ export const HomePage: React.FC = () => {
                   )}
                 </div>
                 <div className="mt-4 border-l-2 border-gold-500 pl-4">
-                  <div className="font-serif text-lg font-bold text-navy-900">
+                  <div className="font-display text-lg font-bold text-navy-900">
                     {settings.principal_name}
                   </div>
                   <div className="text-xs font-semibold text-gold-700">
@@ -139,7 +139,7 @@ export const HomePage: React.FC = () => {
                 <span className="h-px w-8 bg-gold-600" aria-hidden="true" />
                 <span>Sambutan Kepala Sekolah</span>
               </div>
-              <h2 className="mt-3 font-serif text-3xl font-bold leading-snug text-navy-900 sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-bold leading-snug text-navy-900 sm:text-4xl">
                 Membangun Generasi Unggul dan Berkarakter
               </h2>
               <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-700 whitespace-pre-line">
@@ -175,7 +175,7 @@ export const HomePage: React.FC = () => {
                   <span className="h-px w-8 bg-gold-600" aria-hidden="true" />
                   <span>Akademik & Kampus</span>
                 </div>
-                <h2 className="mt-2 font-serif text-3xl font-bold text-navy-900 sm:text-4xl">
+                <h2 className="mt-2 font-display text-3xl font-bold text-navy-900 sm:text-4xl">
                   Program Unggulan & Fasilitas Belajar
                 </h2>
               </div>
@@ -208,7 +208,7 @@ export const HomePage: React.FC = () => {
                         ? 'Program Akademik Utama'
                         : 'Fasilitas Unggulan'}
                     </span>
-                    <h3 className="mt-1.5 font-serif text-2xl font-bold text-navy-900 transition group-hover:text-gold-700 sm:text-3xl">
+                    <h3 className="mt-1.5 font-display text-2xl font-bold text-navy-900 transition group-hover:text-gold-700 sm:text-3xl">
                       {leadFacility.name}
                     </h3>
                     <p className="mt-2.5 text-base leading-relaxed text-slate-600">
@@ -226,14 +226,14 @@ export const HomePage: React.FC = () => {
                     to="/fasilitas"
                     className="group flex items-start gap-4 py-5 first:lg:pt-0 transition hover:bg-ivory/70 px-2 -mx-2 rounded-lg"
                   >
-                    <span className="font-serif text-lg font-bold tabular-nums text-gold-700 pt-0.5">
+                    <span className="font-display text-lg font-bold tabular-nums text-gold-700 pt-0.5">
                       {String(idx + 2).padStart(2, '0')}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600">
                         {item.type === 'program_akademik' ? 'Program Akademik' : 'Fasilitas Kampus'}
                       </div>
-                      <h3 className="mt-1 font-serif text-lg font-bold text-navy-900 transition group-hover:text-gold-700">
+                      <h3 className="mt-1 font-display text-lg font-bold text-navy-900 transition group-hover:text-gold-700">
                         {item.name}
                       </h3>
                       <p className="mt-1 text-sm leading-relaxed text-slate-600 line-clamp-2">
@@ -260,7 +260,7 @@ export const HomePage: React.FC = () => {
                     <span className="h-px w-8 bg-gold-600" aria-hidden="true" />
                     <span>Warta Sekolah</span>
                   </div>
-                  <h2 className="mt-2 font-serif text-3xl font-bold text-navy-900">
+                  <h2 className="mt-2 font-display text-3xl font-bold text-navy-900">
                     Berita & Liputan Terbaru
                   </h2>
                 </div>
@@ -293,7 +293,7 @@ export const HomePage: React.FC = () => {
                       <span className="text-xs font-bold uppercase tracking-[0.12em] text-gold-700">
                         {leadNews.category}
                       </span>
-                      <h3 className="mt-2 font-serif text-2xl font-bold leading-snug text-navy-900 transition group-hover:text-gold-700">
+                      <h3 className="mt-2 font-display text-2xl font-bold leading-snug text-navy-900 transition group-hover:text-gold-700">
                         {leadNews.title}
                       </h3>
                       <p className="mt-3 text-sm leading-relaxed text-slate-600 line-clamp-3">
@@ -335,7 +335,7 @@ export const HomePage: React.FC = () => {
                             <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-gold-700">
                               {post.category}
                             </div>
-                            <h3 className="mt-1.5 font-serif text-base font-bold leading-snug text-navy-900 transition group-hover:text-gold-700 line-clamp-2">
+                            <h3 className="mt-1.5 font-display text-base font-bold leading-snug text-navy-900 transition group-hover:text-gold-700 line-clamp-2">
                               {post.title}
                             </h3>
                             <div className="mt-auto pt-3 text-xs text-slate-600">
@@ -364,7 +364,7 @@ export const HomePage: React.FC = () => {
                     <span className="h-px w-8 bg-gold-600" aria-hidden="true" />
                     <span>Info Resmi</span>
                   </div>
-                  <h2 className="mt-2 font-serif text-2xl font-bold text-navy-900">
+                  <h2 className="mt-2 font-display text-2xl font-bold text-navy-900">
                     Pengumuman & Agenda
                   </h2>
                 </div>
@@ -408,7 +408,7 @@ export const HomePage: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <h3 className="mt-2 font-serif text-base font-bold text-navy-900 line-clamp-2">
+                      <h3 className="mt-2 font-display text-base font-bold text-navy-900 line-clamp-2">
                         {item.title}
                       </h3>
                       <p className="mt-1 text-xs leading-relaxed text-slate-600 line-clamp-2">
@@ -439,7 +439,7 @@ export const HomePage: React.FC = () => {
                   <span className="h-px w-8 bg-gold-400" aria-hidden="true" />
                   <span>Catatan Prestasi</span>
                 </div>
-                <h2 className="mt-2 font-serif text-3xl font-bold text-white sm:text-4xl">
+                <h2 className="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">
                   Prestasi Membanggakan Siswa
                 </h2>
               </div>
@@ -486,7 +486,7 @@ export const HomePage: React.FC = () => {
                     <div className="text-xs font-semibold uppercase tracking-[0.12em] text-gold-300">
                       {ach.category}
                     </div>
-                    <h3 className="mt-1.5 font-serif text-lg font-bold text-white">
+                    <h3 className="mt-1.5 font-display text-lg font-bold text-white">
                       {ach.title}
                     </h3>
                     <div className="mt-2 text-sm font-medium text-navy-100">{ach.student_name}</div>
@@ -513,7 +513,7 @@ export const HomePage: React.FC = () => {
                   <span className="h-px w-8 bg-gold-600" aria-hidden="true" />
                   <span>Dokumentasi Kampus</span>
                 </div>
-                <h2 className="mt-2 font-serif text-3xl font-bold text-navy-900 sm:text-4xl">
+                <h2 className="mt-2 font-display text-3xl font-bold text-navy-900 sm:text-4xl">
                   Galeri Kegiatan Sekolah
                 </h2>
               </div>
@@ -550,7 +550,7 @@ export const HomePage: React.FC = () => {
                     <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-gold-300">
                       {item.category}
                     </span>
-                    <div className={`mt-0.5 font-serif font-bold ${idx === 0 ? 'text-xl' : 'text-sm'} line-clamp-2`}>
+                    <div className={`mt-0.5 font-display font-bold ${idx === 0 ? 'text-xl' : 'text-sm'} line-clamp-2`}>
                       {item.title}
                     </div>
                   </div>
@@ -571,7 +571,7 @@ export const HomePage: React.FC = () => {
                   {ppdb?.is_open ? 'Pendaftaran Dibuka' : 'Informasi PPDB'} · Tahun Ajaran{' '}
                   {ppdb?.academic_year || '2026/2027'}
                 </div>
-                <h2 className="mt-3 font-serif text-3xl font-bold sm:text-4xl">
+                <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
                   Bergabung Bersama {settings.school_name}
                 </h2>
                 <p className="mt-3 text-base leading-relaxed text-navy-100">

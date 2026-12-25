@@ -39,7 +39,7 @@ export const NewsDetailPage: React.FC = () => {
   if (notFound || !post) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-24 text-center">
-        <h1 className="font-serif text-3xl font-bold text-navy-900">Artikel Tidak Ditemukan</h1>
+        <h1 className="font-display text-3xl font-bold text-navy-900">Artikel Tidak Ditemukan</h1>
         <p className="mt-3 text-slate-600">Berita yang Anda cari mungkin telah dihapus atau belum dipublikasikan.</p>
         <Link
           to="/berita"
@@ -65,7 +65,7 @@ export const NewsDetailPage: React.FC = () => {
           <span className="inline-block rounded-full bg-gold-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-gold-700 border border-gold-200">
             {post.category}
           </span>
-          <h1 className="mt-4 font-serif text-3xl font-bold leading-tight text-navy-900 sm:text-4xl lg:text-[42px]">
+          <h1 className="mt-4 font-display text-3xl font-bold leading-tight text-navy-900 sm:text-4xl lg:text-[42px]">
             {post.title}
           </h1>
 
@@ -92,7 +92,7 @@ export const NewsDetailPage: React.FC = () => {
         )}
 
         <div
-          className="prose prose-slate prose-lg mt-10 max-w-none prose-headings:font-serif prose-headings:text-navy-900 prose-a:text-navy-700 prose-blockquote:border-gold-500 prose-blockquote:text-slate-600"
+          className="prose prose-slate prose-lg mt-10 max-w-none prose-headings:font-display prose-headings:text-navy-900 prose-a:text-navy-700 prose-blockquote:border-gold-500 prose-blockquote:text-slate-600"
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
 
@@ -114,7 +114,7 @@ export const NewsDetailPage: React.FC = () => {
       {/* Related News */}
       {related.length > 0 && (
         <div className="mx-auto mt-16 max-w-7xl border-t border-slate-200 px-4 pt-14 sm:px-6 lg:px-8">
-          <h2 className="font-serif text-2xl font-bold text-navy-900">Berita Lainnya</h2>
+          <h2 className="font-display text-2xl font-bold text-navy-900">Berita Lainnya</h2>
           <div className="mt-6 grid gap-6 md:grid-cols-3">
             {related.map((item) => (
               <Link
@@ -133,7 +133,7 @@ export const NewsDetailPage: React.FC = () => {
                   <div className="text-xs text-slate-500">
                     {formatDateID(item.published_at || item.created_at)}
                   </div>
-                  <h3 className="mt-1 font-serif text-base font-bold text-navy-900 group-hover:text-gold-600 line-clamp-2">
+                  <h3 className="mt-1 font-display text-base font-bold text-navy-900 group-hover:text-gold-600 line-clamp-2">
                     {item.title}
                   </h3>
                 </div>

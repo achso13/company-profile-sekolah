@@ -64,7 +64,7 @@ Proyek ini berbentuk **monorepo** yang terdiri dari dua aplikasi utama:
 - **Pemisahan UI & Styling (WAJIB DIPATUHI)**:
   - **Website Publik (`/`)** menggunakan **Tailwind CSS** murni dengan sistem desain *Modern Academic*:
     - Warna utama: Navy (`navy-800` `#0F294A`, `navy-900` `#0A1C34`), aksen Warm Gold (`gold-500` `#C88622`), permukaan Ivory (`#FAF8F5`) & putih bersih.
-    - Tipografi: `font-serif` (*Playfair Display*) untuk judul editorial, `font-sans` (*Plus Jakarta Sans*) untuk teks tubuh & UI.
+    - Tipografi: `font-display` (*Montserrat*) untuk judul & heading, `font-sans` (*Plus Jakarta Sans*) untuk teks tubuh & UI.
   - **CMS Admin (`/admin`)** menggunakan **Ant Design v5** dan **wajib tetap lazy-loaded** melalui `src/pages/admin/AdminRoutes.tsx` agar pengunjung website publik tidak mengunduh bundle Ant Design.
   - Jangan mencampur komponen berat Ant Design ke halaman publik.
 - **Struktur Folder**:

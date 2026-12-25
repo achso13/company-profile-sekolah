@@ -98,7 +98,7 @@ export const PPDBPage: React.FC = () => {
                     ppdb.is_open ? 'bg-emerald-600' : 'bg-rose-600'
                   }`}
                 />
-                <span className="font-serif text-lg font-bold text-navy-900">
+                <span className="font-display text-lg font-bold text-navy-900">
                   {ppdb.is_open ? 'Pendaftaran Dibuka' : 'Pendaftaran Ditutup'}
                 </span>
               </div>
@@ -161,7 +161,7 @@ export const PPDBPage: React.FC = () => {
               <span className="text-xs font-bold uppercase tracking-widest text-gold-600">
                 Pilihan Seleksi
               </span>
-              <h2 className="mt-2 font-serif text-3xl font-bold text-navy-900">
+              <h2 className="mt-2 font-display text-3xl font-bold text-navy-900">
                 Jalur Pendaftaran PPDB
               </h2>
             </div>
@@ -180,7 +180,7 @@ export const PPDBPage: React.FC = () => {
                       {path.quota}
                     </span>
                   </div>
-                  <h3 className="mt-5 font-serif text-xl font-bold text-navy-900">{path.name}</h3>
+                  <h3 className="mt-5 font-display text-xl font-bold text-navy-900">{path.name}</h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{path.description}</p>
                 </div>
               ))}
@@ -199,7 +199,7 @@ export const PPDBPage: React.FC = () => {
                 <CalendarClock className="h-4 w-4" />
                 Alur & Jadwal
               </span>
-              <h2 className="mt-2 font-serif text-3xl font-bold text-navy-900">
+              <h2 className="mt-2 font-display text-3xl font-bold text-navy-900">
                 Tahapan Pelaksanaan PPDB
               </h2>
 
@@ -209,14 +209,14 @@ export const PPDBPage: React.FC = () => {
                     key={idx}
                     className="relative flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy-800 font-serif text-sm font-bold text-gold-300">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy-800 font-display text-sm font-bold text-gold-300">
                       {idx + 1}
                     </div>
                     <div>
                       <span className="inline-block rounded-md bg-gold-50 px-2.5 py-0.5 text-xs font-bold text-gold-700">
                         {t.date_range}
                       </span>
-                      <h3 className="mt-1.5 font-serif text-lg font-bold text-navy-900">
+                      <h3 className="mt-1.5 font-display text-lg font-bold text-navy-900">
                         {t.step}
                       </h3>
                       <p className="mt-1 text-sm text-slate-600">{t.description}</p>
@@ -232,7 +232,7 @@ export const PPDBPage: React.FC = () => {
                 <span className="text-xs font-bold uppercase tracking-widest text-gold-300">
                   Dokumen & Ketentuan
                 </span>
-                <h2 className="mt-2 font-serif text-2xl font-bold text-white">
+                <h2 className="mt-2 font-display text-2xl font-bold text-white">
                   Persyaratan Pendaftaran
                 </h2>
                 <ul className="mt-6 space-y-4">
@@ -257,7 +257,7 @@ export const PPDBPage: React.FC = () => {
               <span className="text-xs font-bold uppercase tracking-widest text-gold-600">
                 Pertanyaan Umum
               </span>
-              <h2 className="mt-2 font-serif text-3xl font-bold text-navy-900">
+              <h2 className="mt-2 font-display text-3xl font-bold text-navy-900">
                 FAQ Seputar PPDB
               </h2>
             </div>

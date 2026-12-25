@@ -36,7 +36,7 @@ export const HeroSliderSection: React.FC<HeroSliderSectionProps> = ({ sliders })
     return (
       <section className="bg-navy-900 py-24 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h1 className="font-serif text-3xl font-bold sm:text-5xl">
+          <h1 className="font-display text-3xl font-bold sm:text-5xl">
             Selamat Datang di Portal Resmi Sekolah
           </h1>
         </div>
@@ -112,7 +112,7 @@ export const HeroSliderSection: React.FC<HeroSliderSectionProps> = ({ sliders })
               <span>{active.badge}</span>
             </div>
           )}
-          <h1 className="mt-4 font-serif text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-[52px] lg:leading-[1.12]">
+          <h1 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-[52px] lg:leading-[1.12]">
             {active.title}
           </h1>
           {active.subtitle && (
